@@ -1,0 +1,2040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IMRS Feature 1.1 — Upfront Optimal Channel Mix | Salesforce Marketing Cloud</title>
+<style>
+/* ===================== RESET & BASE ===================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 14px; scroll-behavior: smooth; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  background: #F3F3F3;
+  color: #181818;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+button { cursor: pointer; font-family: inherit; }
+input { font-family: inherit; }
+
+/* ===================== TOP NAV ===================== */
+.sf-topnav {
+  background: #032D60;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+}
+.sf-topnav .logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 24px;
+}
+.sf-topnav .logo svg { width: 28px; height: 28px; }
+.sf-topnav .logo span {
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+.sf-topnav .nav-items {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex: 1;
+  overflow-x: auto;
+}
+.sf-topnav .nav-items a {
+  color: rgba(255,255,255,0.85);
+  text-decoration: none;
+  font-size: 13px;
+  padding: 14px 12px;
+  white-space: nowrap;
+  position: relative;
+  transition: color 0.2s;
+}
+.sf-topnav .nav-items a:hover { color: #fff; }
+.sf-topnav .nav-items a.active {
+  color: #fff;
+  font-weight: 600;
+}
+.sf-topnav .nav-items a.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 12px; right: 12px;
+  height: 3px;
+  background: #1B96FF;
+  border-radius: 3px 3px 0 0;
+}
+.sf-topnav .nav-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+}
+.sf-topnav .nav-right .icon-btn {
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.85);
+  font-size: 18px;
+  padding: 6px;
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+.sf-topnav .nav-right .icon-btn:hover { background: rgba(255,255,255,0.1); }
+.sf-topnav .nav-right .avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #5B5FC7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ===================== MAIN LAYOUT ===================== */
+.main-layout {
+  display: flex;
+  margin-top: 48px;
+  min-height: calc(100vh - 48px);
+}
+
+/* ===================== LEFT PANEL ===================== */
+.left-panel {
+  flex: 1;
+  max-width: 65%;
+  padding: 24px 32px;
+  overflow-y: auto;
+}
+.breadcrumb {
+  font-size: 12px;
+  color: #706E6B;
+  margin-bottom: 8px;
+}
+.breadcrumb a { color: #0176D3; text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+.page-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #181818;
+  margin-bottom: 16px;
+}
+.tabs {
+  display: flex;
+  border-bottom: 1px solid #DDDBDA;
+  margin-bottom: 24px;
+}
+.tabs .tab {
+  padding: 10px 20px;
+  font-size: 14px;
+  color: #706E6B;
+  border: none;
+  background: none;
+  position: relative;
+  transition: color 0.2s;
+}
+.tabs .tab:hover { color: #181818; }
+.tabs .tab.active {
+  color: #0176D3;
+  font-weight: 600;
+}
+.tabs .tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px; left: 0; right: 0;
+  height: 3px;
+  background: #0176D3;
+  border-radius: 3px 3px 0 0;
+}
+
+/* Campaign Preview Card */
+.campaign-card {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  overflow: hidden;
+}
+.campaign-card-header {
+  background: #FAFAF9;
+  border-bottom: 1px solid #DDDBDA;
+  padding: 16px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+.campaign-card-header .field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.campaign-card-header .field label {
+  font-size: 11px;
+  color: #706E6B;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+.campaign-card-header .field span {
+  font-size: 13px;
+  color: #181818;
+  font-weight: 500;
+}
+.campaign-card-body { padding: 16px 20px; }
+.expand-link {
+  color: #0176D3;
+  font-size: 13px;
+  background: none;
+  border: none;
+  padding: 4px 0;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.expand-link:hover { text-decoration: underline; }
+
+/* Flow Steps */
+.flow-steps { display: flex; flex-direction: column; gap: 0; }
+.flow-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+.flow-step .step-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+.flow-step .step-icon.email { background: #FEE4E4; color: #EA001E; }
+.flow-step .step-icon.sms { background: #FEF0E1; color: #DD7A01; }
+.flow-step .step-icon.wait { background: #EEF1F6; color: #706E6B; }
+.flow-step .step-icon.whatsapp { background: #E5F6DF; color: #25D366; }
+.flow-step .step-icon.rcs { background: #E8F4FD; color: #0176D3; }
+.flow-step .step-label {
+  font-size: 13px;
+  color: #181818;
+}
+.flow-step .step-label strong { font-weight: 600; }
+.flow-connector {
+  width: 2px;
+  height: 16px;
+  background: #DDDBDA;
+  margin-left: 15px;
+}
+
+/* Updated flow indicator */
+.flow-update-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #E5F6DF;
+  color: #2E844A;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 10px;
+  margin-left: 8px;
+  animation: fadeIn 0.5s;
+}
+
+/* ===================== RIGHT PANEL — AGENT ===================== */
+.agent-panel {
+  width: 420px;
+  min-width: 420px;
+  background: #fff;
+  border-left: 1px solid #DDDBDA;
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 48px);
+  position: fixed;
+  top: 48px;
+  right: 0;
+  box-shadow: -4px 0 16px rgba(0,0,0,0.06);
+}
+.agent-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid #DDDBDA;
+  background: #FAFAF9;
+}
+.agent-header .title-area {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.agent-header .title-area .agent-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #181818;
+}
+.agent-header .title-area .dropdown-arrow {
+  font-size: 10px;
+  color: #706E6B;
+}
+.agent-header .header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.agent-header .header-actions button {
+  background: none;
+  border: none;
+  color: #706E6B;
+  font-size: 16px;
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+.agent-header .header-actions button:hover { background: #F3F3F3; }
+
+/* Chat Area */
+.agent-chat {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scroll-behavior: smooth;
+}
+
+/* Message bubbles */
+.msg {
+  display: flex;
+  gap: 8px;
+  max-width: 100%;
+  animation: msgSlideIn 0.3s ease-out;
+}
+@keyframes msgSlideIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.msg .avatar-sm {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.msg .avatar-sm.agent {
+  background: linear-gradient(135deg, #7B61FF, #0176D3);
+  color: #fff;
+}
+.msg .avatar-sm.user {
+  background: #DDDBDA;
+  color: #706E6B;
+}
+.msg .bubble {
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  max-width: calc(100% - 40px);
+}
+.msg.agent-msg .bubble {
+  background: #F3F3F3;
+  color: #181818;
+  border-bottom-left-radius: 4px;
+}
+.msg.user-msg {
+  flex-direction: row-reverse;
+}
+.msg.user-msg .bubble {
+  background: #E8F4FD;
+  color: #181818;
+  border-bottom-right-radius: 4px;
+}
+
+/* Brief card inside chat */
+.brief-card-inline {
+  background: #fff;
+  border: 1px solid #DDDBDA;
+  border-radius: 8px;
+  padding: 14px;
+  margin-top: 8px;
+}
+.brief-card-inline .brief-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #181818;
+  margin-bottom: 8px;
+}
+.brief-card-inline .brief-field {
+  font-size: 12px;
+  color: #706E6B;
+  margin-bottom: 4px;
+}
+.brief-card-inline .brief-field strong {
+  color: #181818;
+  font-weight: 600;
+}
+
+/* Action buttons in chat */
+.action-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid #DDDBDA;
+  background: #fff;
+  color: #181818;
+  transition: all 0.2s;
+}
+.action-btn:hover {
+  background: #F3F3F3;
+  border-color: #0176D3;
+}
+.action-btn.primary {
+  background: #0176D3;
+  color: #fff;
+  border-color: #0176D3;
+}
+.action-btn.primary:hover {
+  background: #014486;
+}
+.action-btn.selected {
+  background: #E5F6DF;
+  border-color: #2E844A;
+  color: #2E844A;
+}
+.action-btn.secondary {
+  background: #fff;
+  color: #0176D3;
+  border-color: #0176D3;
+}
+.action-btn.tertiary {
+  background: none;
+  border: none;
+  color: #0176D3;
+  padding: 8px 4px;
+  text-decoration: underline;
+}
+.action-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.feedback-icons {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: 4px;
+}
+.feedback-icons button {
+  background: none;
+  border: none;
+  font-size: 14px;
+  color: #706E6B;
+  padding: 2px;
+  transition: color 0.2s;
+}
+.feedback-icons button:hover { color: #181818; }
+
+/* Typing indicator */
+.typing-indicator {
+  display: flex;
+  gap: 4px;
+  padding: 8px 14px;
+}
+.typing-indicator .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #706E6B;
+  animation: typingBounce 1.4s infinite;
+}
+.typing-indicator .dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-indicator .dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typingBounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+
+/* ===================== RECOMMENDATION CARD ===================== */
+.reco-card {
+  background: #fff;
+  border: 1px solid #DDDBDA;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 8px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+.reco-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: linear-gradient(135deg, #FAFAF9, #F3F3F3);
+  border-bottom: 1px solid #DDDBDA;
+}
+.reco-card-header .reco-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #181818;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.confidence-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.confidence-badge.high { background: #E5F6DF; color: #2E844A; }
+.confidence-badge.moderate { background: #FEF0E1; color: #DD7A01; }
+
+.reco-card-body { padding: 14px 16px; }
+
+/* Country rows */
+.country-row {
+  display: flex;
+  align-items: center;
+  padding: 8px 0;
+  font-size: 13px;
+  border-bottom: 1px solid #F3F3F3;
+  cursor: pointer;
+  transition: background 0.2s;
+  border-radius: 4px;
+}
+.country-row:hover { background: #FAFAF9; }
+.country-row:last-child { border-bottom: none; }
+.country-row .flag { font-size: 16px; margin-right: 8px; }
+.country-row .country-name {
+  font-weight: 600;
+  min-width: 70px;
+}
+.country-row .channels {
+  display: flex;
+  gap: 8px;
+  flex: 1;
+  flex-wrap: wrap;
+}
+.channel-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: #F3F3F3;
+  color: #181818;
+}
+.channel-pill.whatsapp { background: #E5F6DF; color: #1B7A33; }
+.channel-pill.sms { background: #FEF0E1; color: #9C5B00; }
+.channel-pill.rcs { background: #E8F4FD; color: #0B5CAB; }
+.country-row .expand-arrow {
+  color: #706E6B;
+  font-size: 10px;
+  transition: transform 0.3s;
+  margin-left: auto;
+}
+.country-row .expand-arrow.expanded { transform: rotate(90deg); }
+
+/* Country detail (Tier 2) */
+.country-detail {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease, padding 0.3s;
+  background: #FAFAF9;
+  border-radius: 0 0 8px 8px;
+  margin: 0 0 8px 0;
+}
+.country-detail.open {
+  max-height: 300px;
+  padding: 12px 16px;
+}
+.country-detail .detail-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  color: #181818;
+  margin-bottom: 6px;
+  line-height: 1.45;
+}
+.country-detail .detail-row .ch-name {
+  font-weight: 600;
+  min-width: 70px;
+}
+
+/* Savings line */
+.savings-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #2E844A;
+  padding: 10px 0;
+  border-top: 1px solid #F3F3F3;
+  margin-top: 4px;
+}
+
+/* Rationale */
+.rationale-list {
+  padding: 8px 0;
+  font-size: 12px;
+  color: #706E6B;
+}
+.rationale-list .rationale-item {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.rationale-list .rationale-item .ch { font-weight: 600; color: #181818; min-width: 70px; }
+
+/* Consent notice */
+.consent-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 12px;
+  color: #706E6B;
+  background: #F3F3F3;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin-top: 8px;
+}
+
+/* Tier 3 — model info */
+.tier3-link {
+  font-size: 12px;
+  color: #0176D3;
+  background: none;
+  border: none;
+  padding: 4px 0;
+  margin-top: 6px;
+  cursor: pointer;
+}
+.tier3-link:hover { text-decoration: underline; }
+.tier3-panel {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease;
+  font-size: 12px;
+  color: #706E6B;
+}
+.tier3-panel.open { max-height: 200px; padding: 8px 0; }
+.tier3-panel .info-row { margin-bottom: 2px; }
+.tier3-panel .info-row strong { color: #181818; }
+
+/* ===================== DIFF DISPLAY ===================== */
+.diff-card {
+  background: #fff;
+  border: 1px solid #DDDBDA;
+  border-radius: 8px;
+  padding: 14px;
+  margin-top: 8px;
+}
+.diff-row {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid #F3F3F3;
+}
+.diff-row:last-child { border-bottom: none; }
+.diff-row .flag { font-size: 15px; margin-right: 6px; }
+.diff-row .country { font-weight: 600; min-width: 70px; }
+.diff-changes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 1;
+}
+.diff-change {
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.diff-change .old { color: #EA001E; text-decoration: line-through; }
+.diff-change .arrow { color: #706E6B; margin: 0 2px; }
+.diff-change .new { color: #2E844A; font-weight: 600; }
+
+/* ===================== SLIDERS ===================== */
+.sliders-container {
+  margin-top: 8px;
+  background: #fff;
+  border: 1px solid #DDDBDA;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.slider-country-section {
+  padding: 14px 16px;
+  border-bottom: 1px solid #F3F3F3;
+}
+.slider-country-section:last-child { border-bottom: none; }
+.slider-country-section .country-header {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.slider-row .slider-label {
+  font-size: 12px;
+  min-width: 70px;
+  color: #181818;
+  font-weight: 500;
+}
+.slider-row input[type="range"] {
+  flex: 1;
+  height: 6px;
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 3px;
+  outline: none;
+  transition: background 0.2s;
+}
+.slider-row input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #0176D3;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  cursor: pointer;
+}
+.slider-row input.whatsapp-slider { background: linear-gradient(to right, #25D366, #E5F6DF); }
+.slider-row input.sms-slider { background: linear-gradient(to right, #DD7A01, #FEF0E1); }
+.slider-row input.rcs-slider { background: linear-gradient(to right, #0176D3, #E8F4FD); }
+.slider-row .slider-value {
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 40px;
+  text-align: right;
+}
+.slider-delta {
+  background: #F3F3F3;
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin: 10px 16px 14px;
+  font-size: 12px;
+  color: #706E6B;
+  line-height: 1.6;
+}
+.slider-delta strong { color: #181818; }
+.slider-delta .positive { color: #EA001E; }
+.slider-delta .negative { color: #2E844A; }
+
+/* ===================== WAVE STRATEGY ===================== */
+.wave-card {
+  background: #fff;
+  border: 1px solid #DDDBDA;
+  border-radius: 10px;
+  padding: 16px;
+  margin-top: 8px;
+}
+.wave-card .wave-title {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.wave-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.wave-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #181818;
+}
+.wave-step .wave-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #0176D3;
+  flex-shrink: 0;
+}
+.wave-step .wave-dot.analysis { background: #DD7A01; }
+
+/* ===================== FINAL SUMMARY ===================== */
+.final-summary {
+  background: #fff;
+  border: 1px solid #DDDBDA;
+  border-radius: 10px;
+  padding: 16px;
+  margin-top: 8px;
+}
+.final-summary .summary-title {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.final-summary .summary-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  padding: 4px 0;
+  border-bottom: 1px solid #F3F3F3;
+}
+.final-summary .summary-row:last-child { border-bottom: none; }
+.final-summary .summary-row .label { color: #706E6B; }
+.final-summary .summary-row .value { font-weight: 600; color: #181818; }
+.final-summary .summary-row .value.green { color: #2E844A; }
+
+/* ===================== INPUT BAR ===================== */
+.agent-input-bar {
+  border-top: 1px solid #DDDBDA;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+}
+.agent-input-bar input {
+  flex: 1;
+  border: 1px solid #DDDBDA;
+  border-radius: 20px;
+  padding: 9px 16px;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.agent-input-bar input:focus { border-color: #0176D3; }
+.agent-input-bar .send-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: #0176D3;
+  color: #fff;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+.agent-input-bar .send-btn:hover { background: #014486; }
+.agent-input-bar .send-btn:disabled { background: #DDDBDA; cursor: default; }
+
+/* ===================== RESET BUTTON ===================== */
+.reset-btn {
+  position: fixed;
+  bottom: 16px;
+  left: 16px;
+  background: #fff;
+  border: 1px solid #DDDBDA;
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-size: 12px;
+  color: #706E6B;
+  cursor: pointer;
+  z-index: 50;
+  transition: all 0.2s;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+.reset-btn:hover { border-color: #0176D3; color: #0176D3; }
+
+/* ===================== PROGRESS INDICATOR ===================== */
+.progress-bar-container {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(calc(-50% - 210px));
+  background: #fff;
+  border: 1px solid #DDDBDA;
+  border-radius: 20px;
+  padding: 6px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  z-index: 50;
+  font-size: 11px;
+  color: #706E6B;
+}
+.progress-dots {
+  display: flex;
+  gap: 4px;
+}
+.progress-dots .pdot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #DDDBDA;
+  transition: background 0.3s;
+}
+.progress-dots .pdot.active { background: #0176D3; }
+.progress-dots .pdot.done { background: #2E844A; }
+
+/* ===================== UNDO TOAST ===================== */
+.undo-toast {
+  position: fixed;
+  bottom: 60px;
+  right: 440px;
+  background: #181818;
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 200;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+  animation: toastSlide 0.3s ease-out;
+}
+@keyframes toastSlide {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.undo-toast .undo-link {
+  color: #1B96FF;
+  background: none;
+  border: none;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.undo-toast .countdown {
+  font-size: 12px;
+  color: #B0ADAB;
+}
+
+/* ===================== ANIMATIONS ===================== */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.fade-in { animation: fadeIn 0.4s ease-out; }
+
+@keyframes pulseGreen {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(46,132,74,0.3); }
+  50% { box-shadow: 0 0 0 6px rgba(46,132,74,0); }
+}
+
+/* Spinner */
+.spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #DDDBDA;
+  border-top-color: #0176D3;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ===================== FLOW SUMMARY UPDATE ===================== */
+.flow-msg-summary-update {
+  animation: pulseGreen 1s 2;
+}
+
+/* Hidden utility */
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- ==================== TOP NAVIGATION ==================== -->
+<nav class="sf-topnav">
+  <div class="logo">
+    <svg viewBox="0 0 28 28" fill="none">
+      <circle cx="14" cy="14" r="14" fill="#1B96FF"/>
+      <path d="M8 18c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <circle cx="14" cy="9" r="3" fill="#fff"/>
+    </svg>
+    <span>Marketing</span>
+  </div>
+  <div class="nav-items">
+    <a href="#">Home</a>
+    <a href="#">Campaigns</a>
+    <a href="#">Contacts</a>
+    <a href="#">Leads</a>
+    <a href="#">Prospects</a>
+    <a href="#">Segments</a>
+    <a href="#">Flows</a>
+    <a href="#">Content</a>
+    <a href="#">Analytics</a>
+    <a href="#">Marketing Calendar</a>
+    <a href="#" class="active">Briefs</a>
+    <a href="#">Consent</a>
+    <a href="#">More</a>
+  </div>
+  <div class="nav-right">
+    <button class="icon-btn" title="Search">&#128269;</button>
+    <button class="icon-btn" title="Notifications">&#128276;</button>
+    <div class="avatar">HS</div>
+  </div>
+</nav>
+
+<!-- ==================== MAIN LAYOUT ==================== -->
+<div class="main-layout">
+
+  <!-- ============ LEFT PANEL ============ -->
+  <div class="left-panel" style="margin-right:420px;">
+    <div class="breadcrumb"><a href="#">Brief</a> &gt; Customer Re-engagement</div>
+    <h1 class="page-title">Customer Re-engagement</h1>
+    <div class="tabs">
+      <button class="tab">Details</button>
+      <button class="tab active">Campaign Preview</button>
+      <button class="tab">Related</button>
+    </div>
+
+    <div class="campaign-card">
+      <div class="campaign-card-header">
+        <div class="field">
+          <label>Campaign Name</label>
+          <span>End Of Year 10 Percent Discount</span>
+        </div>
+        <div class="field">
+          <label>Flow Name</label>
+          <span>End Of Year 10 Percent Discount Flow</span>
+        </div>
+        <div class="field">
+          <label>Flow Message Summary</label>
+          <span id="flow-summary">2 Email | 1 SMS</span>
+        </div>
+      </div>
+      <div class="campaign-card-body">
+        <button class="expand-link">&#9654; Expand All Steps</button>
+        <div class="flow-steps" id="flow-steps">
+          <!-- Original steps -->
+          <div class="flow-step">
+            <div class="step-icon email">&#9993;</div>
+            <div class="step-label"><strong>Step 1 - Email:</strong> End of Year Discount Announcement</div>
+          </div>
+          <div class="flow-connector"></div>
+          <div class="flow-step">
+            <div class="step-icon wait">&#9201;</div>
+            <div class="step-label">Wait</div>
+          </div>
+          <div class="flow-connector"></div>
+          <div class="flow-step">
+            <div class="step-icon sms">&#128172;</div>
+            <div class="step-label"><strong>Step 2 - SMS:</strong> Discount Reminder</div>
+          </div>
+          <div class="flow-connector"></div>
+          <div class="flow-step">
+            <div class="step-icon wait">&#9201;</div>
+            <div class="step-label">Wait</div>
+          </div>
+          <div class="flow-connector"></div>
+          <div class="flow-step">
+            <div class="step-icon email">&#9993;</div>
+            <div class="step-label"><strong>Step 3 - Email:</strong> Last Chance Discount Reminder</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ RIGHT PANEL — AGENT ============ -->
+  <div class="agent-panel">
+    <div class="agent-header">
+      <div class="title-area">
+        <span class="agent-title">Campaign Creation</span>
+        <span class="dropdown-arrow">&#9662;</span>
+      </div>
+      <div class="header-actions">
+        <button title="Settings">&#9881;</button>
+        <button title="Minimize">&#8211;</button>
+        <button title="Close">&#10005;</button>
+      </div>
+    </div>
+
+    <div class="agent-chat" id="agent-chat">
+      <!-- Messages injected by JS -->
+    </div>
+
+    <div class="agent-input-bar">
+      <input type="text" id="user-input" placeholder="Describe your task or ask a question..." autocomplete="off">
+      <button class="send-btn" id="send-btn" title="Send">&#10148;</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reset Demo -->
+<button class="reset-btn" id="reset-btn" title="Start demo over">Reset Demo</button>
+
+<!-- Progress Indicator -->
+<div class="progress-bar-container">
+  <span id="progress-label">State 1 of 6</span>
+  <div class="progress-dots">
+    <div class="pdot active" id="pdot-1"></div>
+    <div class="pdot" id="pdot-2"></div>
+    <div class="pdot" id="pdot-3"></div>
+    <div class="pdot" id="pdot-4"></div>
+    <div class="pdot" id="pdot-5"></div>
+    <div class="pdot" id="pdot-6"></div>
+  </div>
+</div>
+
+<script>
+// ===================================================
+// STATE MANAGEMENT
+// ===================================================
+const chat = document.getElementById('agent-chat');
+const userInput = document.getElementById('user-input');
+const sendBtn = document.getElementById('send-btn');
+let currentState = 0;
+let activePath = null; // 'a', 'b', or 'c'
+let sliderData = {};
+
+// Utility: delay
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// Utility: scroll chat to bottom
+function scrollChat() {
+  requestAnimationFrame(() => {
+    chat.scrollTop = chat.scrollHeight;
+  });
+}
+
+// Utility: create element from HTML
+function html(str) {
+  const d = document.createElement('div');
+  d.innerHTML = str.trim();
+  return d.firstChild;
+}
+
+// ===================================================
+// MESSAGE HELPERS
+// ===================================================
+function addAgentMsg(content, extraClass) {
+  const div = document.createElement('div');
+  div.className = 'msg agent-msg' + (extraClass ? ' ' + extraClass : '');
+  div.innerHTML = `
+    <div class="avatar-sm agent">&#9889;</div>
+    <div class="bubble">${content}</div>
+  `;
+  chat.appendChild(div);
+  scrollChat();
+  return div;
+}
+
+function addUserMsg(content) {
+  const div = document.createElement('div');
+  div.className = 'msg user-msg';
+  div.innerHTML = `
+    <div class="avatar-sm user">&#128100;</div>
+    <div class="bubble">${content}</div>
+  `;
+  chat.appendChild(div);
+  scrollChat();
+  return div;
+}
+
+async function showTyping() {
+  const div = document.createElement('div');
+  div.className = 'msg agent-msg';
+  div.id = 'typing-msg';
+  div.innerHTML = `
+    <div class="avatar-sm agent">&#9889;</div>
+    <div class="bubble">
+      <div class="typing-indicator">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+    </div>
+  `;
+  chat.appendChild(div);
+  scrollChat();
+  return div;
+}
+
+function removeTyping() {
+  const el = document.getElementById('typing-msg');
+  if (el) el.remove();
+}
+
+// Inline HTML block (non-bubble, full-width in chat)
+function addChatBlock(htmlStr) {
+  const wrap = document.createElement('div');
+  wrap.className = 'msg agent-msg';
+  wrap.innerHTML = `
+    <div class="avatar-sm agent">&#9889;</div>
+    <div class="bubble" style="padding:4px 0;background:none;">${htmlStr}</div>
+  `;
+  chat.appendChild(wrap);
+  scrollChat();
+  return wrap;
+}
+
+// ===================================================
+// PROGRESS TRACKING
+// ===================================================
+function setProgress(n) {
+  for (let i = 1; i <= 6; i++) {
+    const dot = document.getElementById('pdot-' + i);
+    dot.className = 'pdot';
+    if (i < n) dot.classList.add('done');
+    if (i === n) dot.classList.add('active');
+  }
+  document.getElementById('progress-label').textContent = 'State ' + n + ' of 6';
+}
+
+// ===================================================
+// STATE 1 — INITIAL
+// ===================================================
+async function state1() {
+  currentState = 1;
+  setProgress(1);
+  chat.innerHTML = '';
+
+  await delay(400);
+  addAgentMsg("The brief has been successfully saved! Let me know if you'd like to proceed with creating a campaign from it.");
+
+  await delay(600);
+  addChatBlock(`
+    <div class="brief-card-inline">
+      <div class="brief-title">Customer Re-engagement</div>
+      <div class="brief-field"><strong>Key Message:</strong> We value your relationship. Take advantage of this 10% discount by the end of the year</div>
+      <div class="brief-field"><strong>Description:</strong> Re-engage customers who've been inactive for 6 months</div>
+      <div class="brief-field"><strong>Target Audience:</strong> This audience consists of existing customers who have not made a purchase in the last six months. They may...</div>
+    </div>
+  `);
+
+  await delay(400);
+  addChatBlock(`
+    <div class="action-btn-row">
+      <button class="action-btn selected" id="btn-generate">&#10003; Generate a Campaign</button>
+      <span class="feedback-icons"><button title="Good">&#128077;</button><button title="Bad">&#128078;</button></span>
+    </div>
+  `);
+
+  await delay(500);
+  addAgentMsg("Selected <strong>'Generate a Campaign'</strong>");
+
+  await delay(600);
+  addAgentMsg("The campaign has been successfully generated from the brief. Let me know if you'd like to save it or make any adjustments.");
+
+  await delay(400);
+  addChatBlock(`
+    <div class="action-btn-row">
+      <button class="action-btn" id="btn-review" onclick="onReview()">Review</button>
+    </div>
+  `);
+
+  // Enable input for state 2
+  userInput.disabled = false;
+  userInput.placeholder = "Re-engage lapsed EV customers in India, UK, Germany. Budget is tight — minimize SMS costs.";
+}
+
+function onReview() {
+  document.getElementById('btn-review').classList.add('selected');
+  document.getElementById('btn-review').disabled = true;
+  userInput.focus();
+}
+
+// ===================================================
+// STATE 2 — USER TYPES BRIEF
+// ===================================================
+async function state2(text) {
+  currentState = 2;
+  setProgress(2);
+  userInput.disabled = true;
+
+  addUserMsg(text);
+
+  await delay(800);
+  await showTyping();
+  await delay(1500);
+  removeTyping();
+
+  addAgentMsg('<span class="spinner"></span> Analyzing your campaign brief...');
+
+  await delay(2000);
+  addAgentMsg("I've analyzed your campaign and here's what I extracted:");
+
+  await delay(500);
+  addChatBlock(`
+    <div class="brief-card-inline">
+      <div class="brief-title" style="margin-bottom:10px;">Extracted Intent</div>
+      <div class="brief-field"><strong>Campaign Type:</strong> Re-engagement</div>
+      <div class="brief-field"><strong>Destinations:</strong> &#127470;&#127475; India &nbsp; &#127468;&#127463; UK &nbsp; &#127465;&#127466; Germany</div>
+      <div class="brief-field"><strong>Budget Sensitivity:</strong> High (0.82)</div>
+      <div class="brief-field"><strong>Urgency:</strong> Moderate (0.55)</div>
+      <div class="brief-field"><strong>Segment Size:</strong> 1,000,000 contacts</div>
+    </div>
+  `);
+
+  await delay(800);
+  addAgentMsg('<span class="spinner"></span> Running channel mix optimization on your consented contact pool...');
+
+  await delay(2500);
+  await state3();
+}
+
+// ===================================================
+// STATE 3 — CHANNEL MIX RECOMMENDATION
+// ===================================================
+async function state3() {
+  currentState = 3;
+  setProgress(3);
+
+  addAgentMsg("Here's the optimal channel mix for your campaign:");
+
+  await delay(400);
+
+  const recoHTML = `
+    <div class="reco-card" id="reco-card">
+      <div class="reco-card-header">
+        <div class="reco-title">&#128202; Recommended Channel Mix</div>
+        <span class="confidence-badge high">High Confidence &#10003;</span>
+      </div>
+      <div class="reco-card-body">
+        <!-- Country rows -->
+        <div class="country-row" onclick="toggleCountryDetail('india')">
+          <span class="flag">&#127470;&#127475;</span>
+          <span class="country-name">India</span>
+          <div class="channels">
+            <span class="channel-pill whatsapp">WhatsApp 52%</span>
+            <span class="channel-pill sms">SMS 40%</span>
+            <span class="channel-pill rcs">RCS 8%</span>
+          </div>
+          <span class="expand-arrow" id="arrow-india">&#9654;</span>
+        </div>
+        <div class="country-detail" id="detail-india">
+          <div class="detail-row"><span class="ch-name">WhatsApp:</span> 12% open rate vs 8% SMS. Cost: $0.01/msg. Recency: 72% engaged in last 30 days.</div>
+          <div class="detail-row"><span class="ch-name">SMS:</span> Cost: $0.03/msg (India). Delivery: 96%. Broad reach in rural areas.</div>
+          <div class="detail-row"><span class="ch-name">RCS:</span> Limited data (&epsilon;=0.20 exploration). Estimated range: 6-14% engagement.</div>
+        </div>
+
+        <div class="country-row" onclick="toggleCountryDetail('uk')">
+          <span class="flag">&#127468;&#127463;</span>
+          <span class="country-name">UK</span>
+          <div class="channels">
+            <span class="channel-pill whatsapp">WhatsApp 68%</span>
+            <span class="channel-pill sms">SMS 25%</span>
+            <span class="channel-pill rcs">RCS 7%</span>
+          </div>
+          <span class="expand-arrow" id="arrow-uk">&#9654;</span>
+        </div>
+        <div class="country-detail" id="detail-uk">
+          <div class="detail-row"><span class="ch-name">WhatsApp:</span> 14% open rate. Cost: $0.04/msg. 82% of contacts WhatsApp-reachable.</div>
+          <div class="detail-row"><span class="ch-name">SMS:</span> Cost: $0.35/msg (UK). Delivery: 94%. High cost but reliable fallback.</div>
+          <div class="detail-row"><span class="ch-name">RCS:</span> Limited data (&epsilon;=0.20). Estimated range: 4-12% engagement.</div>
+        </div>
+
+        <div class="country-row" onclick="toggleCountryDetail('de')">
+          <span class="flag">&#127465;&#127466;</span>
+          <span class="country-name">Germany</span>
+          <div class="channels">
+            <span class="channel-pill whatsapp">WhatsApp 74%</span>
+            <span class="channel-pill sms">SMS 19%</span>
+            <span class="channel-pill rcs">RCS 7%</span>
+          </div>
+          <span class="expand-arrow" id="arrow-de">&#9654;</span>
+        </div>
+        <div class="country-detail" id="detail-de">
+          <div class="detail-row"><span class="ch-name">WhatsApp:</span> 15% open rate. Cost: $0.05/msg. Germany has 88% WhatsApp penetration.</div>
+          <div class="detail-row"><span class="ch-name">SMS:</span> Cost: $0.78/msg (Germany). Delivery: 94%. Cost is 77x higher than WhatsApp.</div>
+          <div class="detail-row"><span class="ch-name">RCS:</span> Limited data (&epsilon;=0.20 exploration). Estimated range: 4-14% engagement.</div>
+        </div>
+
+        <div class="savings-line">&#128176; Estimated savings: $83,200 vs. current practice</div>
+
+        <div class="rationale-list">
+          <div class="rationale-item"><span class="ch">WhatsApp:</span> High engagement + lowest cost in EU markets</div>
+          <div class="rationale-item"><span class="ch">SMS:</span> Reliable fallback &mdash; 94% delivery rate</div>
+          <div class="rationale-item"><span class="ch">RCS:</span> Early testing &mdash; allocation will refine after Wave 1</div>
+        </div>
+
+        <div class="consent-notice">
+          &#8505;&#65039; 38% of segment suppressed for SMS. Effective SMS pool: 620K
+        </div>
+
+        <button class="tier3-link" onclick="toggleTier3()">How was this calculated?</button>
+        <div class="tier3-panel" id="tier3-panel">
+          <div class="info-row"><strong>Model version:</strong> IMRS-v2.4.1-prod</div>
+          <div class="info-row"><strong>Sample size:</strong> 10,000 contacts (stratified)</div>
+          <div class="info-row"><strong>CI refresh:</strong> Every 15 min during send</div>
+          <div class="info-row"><strong>Training data window:</strong> 90 days (Jan 28 - Apr 28, 2026)</div>
+          <div class="info-row"><strong>Optimization objective:</strong> Minimize cost, subject to engagement &ge; 8%</div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  addChatBlock(recoHTML);
+
+  await delay(300);
+  addChatBlock(`
+    <div class="action-btn-row" id="path-buttons">
+      <button class="action-btn primary" onclick="pathA()">&#9989; Apply to Flow</button>
+      <button class="action-btn secondary" onclick="pathB()">&#128172; Adjust in chat</button>
+      <button class="action-btn tertiary" onclick="pathC()">&#127899; Show sliders</button>
+    </div>
+  `);
+
+  userInput.disabled = true;
+}
+
+// Tier 2 expand
+function toggleCountryDetail(country) {
+  const detail = document.getElementById('detail-' + country);
+  const arrow = document.getElementById('arrow-' + country);
+  if (detail.classList.contains('open')) {
+    detail.classList.remove('open');
+    arrow.classList.remove('expanded');
+  } else {
+    detail.classList.add('open');
+    arrow.classList.add('expanded');
+  }
+}
+
+// Tier 3 expand
+function toggleTier3() {
+  const panel = document.getElementById('tier3-panel');
+  panel.classList.toggle('open');
+}
+
+// ===================================================
+// STATE 4A — PATH A: APPLY TO FLOW
+// ===================================================
+async function pathA() {
+  activePath = 'a';
+  currentState = 4;
+  setProgress(4);
+  disablePathButtons();
+
+  addUserMsg("Apply to Flow");
+  await delay(600);
+  await showTyping();
+  await delay(1200);
+  removeTyping();
+
+  addAgentMsg("Ready to update your Flow?");
+
+  await delay(400);
+  addChatBlock(`
+    <div class="diff-card">
+      <div style="font-size:13px;font-weight:600;margin-bottom:10px;">Channel Mix Changes</div>
+      <div class="diff-row">
+        <span class="flag">&#127470;&#127475;</span>
+        <span class="country">India</span>
+        <div class="diff-changes">
+          <span class="diff-change">SMS <span class="old">50%</span><span class="arrow">&rarr;</span><span class="new">40%</span></span>
+          <span class="diff-change">WhatsApp <span class="old">45%</span><span class="arrow">&rarr;</span><span class="new">52%</span></span>
+          <span class="diff-change">RCS <span class="old">5%</span><span class="arrow">&rarr;</span><span class="new">8%</span></span>
+        </div>
+      </div>
+      <div class="diff-row">
+        <span class="flag">&#127468;&#127463;</span>
+        <span class="country">UK</span>
+        <div class="diff-changes">
+          <span class="diff-change">SMS <span class="old">40%</span><span class="arrow">&rarr;</span><span class="new">25%</span></span>
+          <span class="diff-change">WhatsApp <span class="old">55%</span><span class="arrow">&rarr;</span><span class="new">68%</span></span>
+          <span class="diff-change">RCS <span class="old">5%</span><span class="arrow">&rarr;</span><span class="new">7%</span></span>
+        </div>
+      </div>
+      <div class="diff-row">
+        <span class="flag">&#127465;&#127466;</span>
+        <span class="country">Germany</span>
+        <div class="diff-changes">
+          <span class="diff-change">SMS <span class="old">35%</span><span class="arrow">&rarr;</span><span class="new">19%</span></span>
+          <span class="diff-change">WhatsApp <span class="old">60%</span><span class="arrow">&rarr;</span><span class="new">74%</span></span>
+          <span class="diff-change">RCS <span class="old">5%</span><span class="arrow">&rarr;</span><span class="new">7%</span></span>
+        </div>
+      </div>
+    </div>
+  `);
+
+  await delay(300);
+  addChatBlock(`
+    <div class="action-btn-row" id="confirm-buttons">
+      <button class="action-btn primary" onclick="confirmApply()">Confirm and Update Flow</button>
+      <button class="action-btn" onclick="cancelApply()">Cancel</button>
+    </div>
+  `);
+}
+
+async function confirmApply() {
+  const btns = document.getElementById('confirm-buttons');
+  if (btns) btns.querySelectorAll('button').forEach(b => b.disabled = true);
+
+  addUserMsg("Confirm and Update Flow");
+  await delay(600);
+  await showTyping();
+  await delay(1000);
+  removeTyping();
+
+  addAgentMsg("&#9989; <strong>Done</strong> &mdash; I've updated your Flow with the optimized channel mix.");
+
+  // Show undo toast
+  showUndoToast();
+
+  // Update left panel
+  updateFlowSteps();
+
+  await delay(1500);
+  await state5();
+}
+
+function cancelApply() {
+  addUserMsg("Cancel");
+  addAgentMsg("No problem. The recommendation is still available. You can apply it, adjust it, or use the sliders.");
+}
+
+// ===================================================
+// STATE 4B — PATH B: NATURAL LANGUAGE OVERRIDE
+// ===================================================
+async function pathB() {
+  activePath = 'b';
+  currentState = 4;
+  setProgress(4);
+  disablePathButtons();
+
+  addUserMsg("Adjust in chat");
+  await delay(500);
+  addAgentMsg("Sure! Tell me what you'd like to change. For example: <em>'make it more WhatsApp-heavy for Germany'</em> or <em>'reduce SMS to 10% for UK'</em>.");
+
+  userInput.disabled = false;
+  userInput.placeholder = "make it more WhatsApp-heavy for Germany";
+  userInput.focus();
+
+  // Override send handler for path B
+  window._pathBHandler = true;
+}
+
+async function handlePathBInput(text) {
+  window._pathBHandler = false;
+  userInput.disabled = true;
+
+  addUserMsg(text);
+  await delay(600);
+  await showTyping();
+  await delay(1800);
+  removeTyping();
+
+  addAgentMsg("I understood: <strong>increase WhatsApp allocation for Germany</strong>. Re-running optimization...");
+
+  await delay(1500);
+  addAgentMsg("Updated recommendation:");
+
+  await delay(400);
+  addChatBlock(`
+    <div class="reco-card">
+      <div class="reco-card-header">
+        <div class="reco-title">&#128202; Updated Channel Mix</div>
+        <span class="confidence-badge high">High Confidence &#10003;</span>
+      </div>
+      <div class="reco-card-body">
+        <div class="country-row" style="cursor:default;">
+          <span class="flag">&#127470;&#127475;</span>
+          <span class="country-name">India</span>
+          <div class="channels">
+            <span class="channel-pill whatsapp">WhatsApp 52%</span>
+            <span class="channel-pill sms">SMS 40%</span>
+            <span class="channel-pill rcs">RCS 8%</span>
+          </div>
+        </div>
+        <div class="country-row" style="cursor:default;">
+          <span class="flag">&#127468;&#127463;</span>
+          <span class="country-name">UK</span>
+          <div class="channels">
+            <span class="channel-pill whatsapp">WhatsApp 68%</span>
+            <span class="channel-pill sms">SMS 25%</span>
+            <span class="channel-pill rcs">RCS 7%</span>
+          </div>
+        </div>
+        <div class="country-row" style="cursor:default;background:#FFFFF0;">
+          <span class="flag">&#127465;&#127466;</span>
+          <span class="country-name">Germany</span>
+          <div class="channels">
+            <span class="channel-pill whatsapp" style="font-weight:700;border:1px solid #25D366;">WhatsApp 82%</span>
+            <span class="channel-pill sms">SMS 12%</span>
+            <span class="channel-pill rcs">RCS 6%</span>
+          </div>
+          <span class="flow-update-badge">Updated</span>
+        </div>
+
+        <div class="savings-line">&#128176; Estimated savings: $91,400 vs. current practice</div>
+        <div style="font-size:12px;color:#2E844A;font-weight:600;margin-top:-4px;margin-bottom:8px;">+$8,200 savings vs. previous recommendation</div>
+      </div>
+    </div>
+  `);
+
+  await delay(300);
+  addChatBlock(`
+    <div class="action-btn-row" id="pathb-apply-btns">
+      <button class="action-btn primary" onclick="pathBApply()">&#9989; Apply to Flow</button>
+      <button class="action-btn secondary" onclick="pathB()">&#128172; Adjust more</button>
+    </div>
+  `);
+}
+
+async function pathBApply() {
+  document.getElementById('pathb-apply-btns').querySelectorAll('button').forEach(b => b.disabled = true);
+  addUserMsg("Apply to Flow");
+  await delay(600);
+  await showTyping();
+  await delay(1000);
+  removeTyping();
+
+  addAgentMsg("&#9989; <strong>Done</strong> &mdash; I've updated your Flow with the adjusted channel mix.");
+  showUndoToast();
+  updateFlowSteps();
+
+  await delay(1500);
+  await state5();
+}
+
+// ===================================================
+// STATE 4C — PATH C: SLIDERS
+// ===================================================
+async function pathC() {
+  activePath = 'c';
+  currentState = 4;
+  setProgress(4);
+  disablePathButtons();
+
+  addUserMsg("Show sliders");
+  await delay(500);
+
+  sliderData = {
+    india:   { whatsapp: 52, sms: 40, rcs: 8 },
+    uk:      { whatsapp: 68, sms: 25, rcs: 7 },
+    germany: { whatsapp: 74, sms: 19, rcs: 7 }
+  };
+
+  addAgentMsg("Drag the sliders to adjust the channel mix for each country. The values will auto-balance to 100%.");
+
+  await delay(400);
+
+  const slidersHTML = `
+    <div class="sliders-container" id="sliders-container">
+      ${buildSliderSection('india', 'India', '&#127470;&#127475;')}
+      ${buildSliderSection('uk', 'UK', '&#127468;&#127463;')}
+      ${buildSliderSection('germany', 'Germany', '&#127465;&#127466;')}
+    </div>
+    <div class="slider-delta" id="slider-delta">
+      <strong>Your split:</strong> $83,200 cost, 10.1% est. engagement<br>
+      <strong>Recommended:</strong> $83,200 cost, 10.1% engagement<br>
+      <strong>Delta:</strong> $0 cost, 0.0% engagement
+    </div>
+  `;
+  addChatBlock(slidersHTML);
+
+  // Attach event listeners
+  ['india','uk','germany'].forEach(c => {
+    ['whatsapp','sms','rcs'].forEach(ch => {
+      const el = document.getElementById('slider-' + c + '-' + ch);
+      if (el) el.addEventListener('input', () => onSliderChange(c, ch, el));
+    });
+  });
+
+  await delay(200);
+  addChatBlock(`
+    <div class="action-btn-row" id="slider-apply-btns">
+      <button class="action-btn primary" onclick="sliderApply()">&#9989; Apply Custom Mix to Flow</button>
+    </div>
+  `);
+}
+
+function buildSliderSection(country, label, flag) {
+  const d = sliderData[country];
+  return `
+    <div class="slider-country-section">
+      <div class="country-header">${flag} ${label}</div>
+      <div class="slider-row">
+        <span class="slider-label">WhatsApp</span>
+        <input type="range" class="whatsapp-slider" id="slider-${country}-whatsapp" min="0" max="100" value="${d.whatsapp}">
+        <span class="slider-value" id="val-${country}-whatsapp">${d.whatsapp}%</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">SMS</span>
+        <input type="range" class="sms-slider" id="slider-${country}-sms" min="0" max="100" value="${d.sms}">
+        <span class="slider-value" id="val-${country}-sms">${d.sms}%</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">RCS</span>
+        <input type="range" class="rcs-slider" id="slider-${country}-rcs" min="0" max="100" value="${d.rcs}">
+        <span class="slider-value" id="val-${country}-rcs">${d.rcs}%</span>
+      </div>
+    </div>
+  `;
+}
+
+function onSliderChange(country, channel, el) {
+  const newVal = parseInt(el.value);
+  const d = sliderData[country];
+  const channels = ['whatsapp', 'sms', 'rcs'];
+  const others = channels.filter(c => c !== channel);
+
+  d[channel] = newVal;
+
+  // Auto-balance the other two proportionally
+  const remaining = 100 - newVal;
+  const otherSum = d[others[0]] + d[others[1]];
+  if (otherSum > 0) {
+    d[others[0]] = Math.round(d[others[0]] / otherSum * remaining);
+    d[others[1]] = remaining - d[others[0]];
+  } else {
+    d[others[0]] = Math.round(remaining / 2);
+    d[others[1]] = remaining - d[others[0]];
+  }
+
+  // Clamp
+  channels.forEach(ch => { d[ch] = Math.max(0, Math.min(100, d[ch])); });
+
+  // Update UI
+  channels.forEach(ch => {
+    document.getElementById('slider-' + country + '-' + ch).value = d[ch];
+    document.getElementById('val-' + country + '-' + ch).textContent = d[ch] + '%';
+  });
+
+  // Update delta display
+  updateSliderDelta();
+}
+
+function updateSliderDelta() {
+  const baseCost = 83200;
+  const baseEng = 10.1;
+
+  // Calculate cost delta based on slider positions (SMS is expensive)
+  let smsPct = (sliderData.india.sms + sliderData.uk.sms + sliderData.germany.sms) / 3;
+  let origSmsPct = (40 + 25 + 19) / 3; // 28%
+  let costDelta = Math.round((smsPct - origSmsPct) * 3200);
+  let engDelta = -((smsPct - origSmsPct) * 0.04);
+
+  const userCost = baseCost + costDelta;
+  const userEng = (baseEng + engDelta).toFixed(1);
+  const costSign = costDelta >= 0 ? '+' : '';
+  const engSign = engDelta >= 0 ? '+' : '';
+
+  const deltaEl = document.getElementById('slider-delta');
+  if (deltaEl) {
+    deltaEl.innerHTML = `
+      <strong>Your split:</strong> $${userCost.toLocaleString()} cost, ${userEng}% est. engagement<br>
+      <strong>Recommended:</strong> $${baseCost.toLocaleString()} cost, ${baseEng}% engagement<br>
+      <strong>Delta:</strong> <span class="${costDelta > 0 ? 'positive' : 'negative'}">${costSign}$${Math.abs(costDelta).toLocaleString()} cost</span>, <span class="${engDelta < 0 ? 'positive' : 'negative'}">${engSign}${engDelta.toFixed(1)}% engagement</span>
+    `;
+  }
+}
+
+async function sliderApply() {
+  document.getElementById('slider-apply-btns').querySelectorAll('button').forEach(b => b.disabled = true);
+  addUserMsg("Apply custom mix to Flow");
+  await delay(600);
+  await showTyping();
+  await delay(1000);
+  removeTyping();
+
+  addAgentMsg("&#9989; <strong>Done</strong> &mdash; I've updated your Flow with your custom channel mix.");
+  showUndoToast();
+  updateFlowSteps();
+
+  await delay(1500);
+  await state5();
+}
+
+// ===================================================
+// UTILITY: DISABLE PATH BUTTONS
+// ===================================================
+function disablePathButtons() {
+  const pb = document.getElementById('path-buttons');
+  if (pb) pb.querySelectorAll('button').forEach(b => b.disabled = true);
+}
+
+// ===================================================
+// UTILITY: UPDATE FLOW STEPS (LEFT PANEL)
+// ===================================================
+function updateFlowSteps() {
+  const summary = document.getElementById('flow-summary');
+  summary.textContent = '2 Email | 1 SMS | 1 WhatsApp | 1 RCS';
+  summary.classList.add('flow-msg-summary-update');
+
+  const steps = document.getElementById('flow-steps');
+  steps.innerHTML = `
+    <div class="flow-step fade-in">
+      <div class="step-icon email">&#9993;</div>
+      <div class="step-label"><strong>Step 1 - Email:</strong> End of Year Discount Announcement</div>
+    </div>
+    <div class="flow-connector"></div>
+    <div class="flow-step fade-in">
+      <div class="step-icon wait">&#9201;</div>
+      <div class="step-label">Wait</div>
+    </div>
+    <div class="flow-connector"></div>
+    <div class="flow-step fade-in">
+      <div class="step-icon whatsapp" style="font-size:13px;">&#128172;</div>
+      <div class="step-label"><strong>Step 2 - WhatsApp:</strong> Discount Reminder <span class="flow-update-badge">New</span></div>
+    </div>
+    <div class="flow-connector"></div>
+    <div class="flow-step fade-in">
+      <div class="step-icon sms">&#128241;</div>
+      <div class="step-label"><strong>Step 2b - SMS:</strong> Discount Reminder (fallback) <span class="flow-update-badge">Updated</span></div>
+    </div>
+    <div class="flow-connector"></div>
+    <div class="flow-step fade-in">
+      <div class="step-icon rcs" style="font-size:13px;">&#9889;</div>
+      <div class="step-label"><strong>Step 2c - RCS:</strong> Rich Discount Reminder <span class="flow-update-badge">New</span></div>
+    </div>
+    <div class="flow-connector"></div>
+    <div class="flow-step fade-in">
+      <div class="step-icon wait">&#9201;</div>
+      <div class="step-label">Wait</div>
+    </div>
+    <div class="flow-connector"></div>
+    <div class="flow-step fade-in">
+      <div class="step-icon email">&#9993;</div>
+      <div class="step-label"><strong>Step 3 - Email:</strong> Last Chance Discount Reminder</div>
+    </div>
+  `;
+}
+
+// ===================================================
+// UTILITY: UNDO TOAST
+// ===================================================
+function showUndoToast() {
+  const existing = document.querySelector('.undo-toast');
+  if (existing) existing.remove();
+
+  const toast = document.createElement('div');
+  toast.className = 'undo-toast';
+  toast.innerHTML = `
+    &#9989; Flow updated &mdash;
+    <button class="undo-link" onclick="this.parentElement.remove()">Undo</button>
+    <span class="countdown" id="undo-countdown">30s</span>
+  `;
+  document.body.appendChild(toast);
+
+  let secs = 30;
+  const interval = setInterval(() => {
+    secs--;
+    const cd = document.getElementById('undo-countdown');
+    if (cd) cd.textContent = secs + 's';
+    if (secs <= 0) {
+      clearInterval(interval);
+      toast.remove();
+    }
+  }, 1000);
+}
+
+// ===================================================
+// STATE 5 — WAVE LEARNING RECOMMENDATION
+// ===================================================
+async function state5() {
+  currentState = 5;
+  setProgress(5);
+
+  await showTyping();
+  await delay(1200);
+  removeTyping();
+
+  addAgentMsg("For optimal results, I recommend a phased send strategy:");
+
+  await delay(500);
+  addChatBlock(`
+    <div class="wave-card">
+      <div class="wave-title">&#128225; Recommended Send Strategy: Phased Rollout</div>
+      <p style="font-size:12px;color:#706E6B;margin-bottom:12px;">For re-engagement campaigns, I recommend a phased send to optimize RCS performance:</p>
+      <div class="wave-steps">
+        <div class="wave-step"><div class="wave-dot"></div><strong>Wave 1:</strong>&nbsp;5% (50K contacts) &mdash; test initial RCS allocation</div>
+        <div class="wave-step"><div class="wave-dot analysis"></div><strong>15 min analysis window</strong>&nbsp;&mdash; collect engagement + opt-out signals</div>
+        <div class="wave-step"><div class="wave-dot"></div><strong>Wave 2:</strong>&nbsp;10% (100K) &mdash; adjusted RCS allocation based on Wave 1</div>
+        <div class="wave-step"><div class="wave-dot"></div><strong>Waves 3-N:</strong>&nbsp;~200K batches &mdash; fully optimized</div>
+      </div>
+      <p style="font-size:12px;color:#706E6B;font-style:italic;">This approach limits RCS exploration risk while improving future predictions.</p>
+    </div>
+  `);
+
+  await delay(300);
+  addChatBlock(`
+    <div class="action-btn-row" id="wave-buttons">
+      <button class="action-btn primary" onclick="usePhased()">Use Phased Rollout</button>
+      <button class="action-btn" onclick="sendAllAtOnce()">Send All at Once</button>
+    </div>
+  `);
+}
+
+async function usePhased() {
+  document.getElementById('wave-buttons').querySelectorAll('button').forEach(b => b.disabled = true);
+  addUserMsg("Use Phased Rollout");
+  await delay(600);
+  await state6('Phased Rollout (5 waves)');
+}
+
+async function sendAllAtOnce() {
+  document.getElementById('wave-buttons').querySelectorAll('button').forEach(b => b.disabled = true);
+  addUserMsg("Send All at Once");
+  await delay(600);
+  await state6('Single Batch');
+}
+
+// ===================================================
+// STATE 6 — FINAL CONFIRMATION
+// ===================================================
+async function state6(strategy) {
+  currentState = 6;
+  setProgress(6);
+
+  await showTyping();
+  await delay(1000);
+  removeTyping();
+
+  addAgentMsg("Here's the final campaign summary:");
+
+  await delay(400);
+  addChatBlock(`
+    <div class="final-summary">
+      <div class="summary-title">&#128640; Campaign Summary</div>
+      <div class="summary-row"><span class="label">Campaign</span><span class="value">Customer Re-engagement</span></div>
+      <div class="summary-row"><span class="label">Audience</span><span class="value">1M contacts (620K SMS-eligible)</span></div>
+      <div class="summary-row"><span class="label">Channel Mix</span><span class="value">WhatsApp-heavy (per-country optimized)</span></div>
+      <div class="summary-row"><span class="label">Countries</span><span class="value">&#127470;&#127475; India &nbsp; &#127468;&#127463; UK &nbsp; &#127465;&#127466; Germany</span></div>
+      <div class="summary-row"><span class="label">Send Strategy</span><span class="value">${strategy}</span></div>
+      <div class="summary-row"><span class="label">Estimated Cost</span><span class="value">$316,760</span></div>
+      <div class="summary-row"><span class="label">Estimated Savings</span><span class="value green">$83,200</span></div>
+    </div>
+  `);
+
+  await delay(300);
+  addAgentMsg("&#128640; <strong>Ready to activate.</strong> Would you like me to schedule this campaign?");
+
+  await delay(200);
+  addChatBlock(`
+    <div class="action-btn-row">
+      <button class="action-btn primary" onclick="scheduleCampaign()">Schedule Campaign</button>
+      <button class="action-btn" onclick="addAgentMsg('No problem. The campaign is saved as a draft. You can activate it anytime from the Campaigns tab.')">Save as Draft</button>
+    </div>
+  `);
+}
+
+async function scheduleCampaign() {
+  addUserMsg("Schedule Campaign");
+  await delay(600);
+  await showTyping();
+  await delay(1000);
+  removeTyping();
+  addAgentMsg("&#127881; <strong>Campaign scheduled!</strong> Your 'Customer Re-engagement' campaign is set to begin the phased rollout. You'll receive a notification when Wave 1 completes and I'll share the initial engagement analysis.");
+  addAgentMsg("Is there anything else you'd like to adjust?");
+}
+
+// ===================================================
+// INPUT HANDLER
+// ===================================================
+function handleSend() {
+  const text = userInput.value.trim();
+  if (!text) return;
+  userInput.value = '';
+
+  if (currentState === 1) {
+    state2(text);
+  } else if (window._pathBHandler) {
+    handlePathBInput(text);
+  } else {
+    // Generic response
+    addUserMsg(text);
+    setTimeout(() => {
+      addAgentMsg("I understand. Let me process that request.");
+    }, 600);
+  }
+}
+
+sendBtn.addEventListener('click', handleSend);
+userInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') handleSend();
+});
+
+// ===================================================
+// RESET
+// ===================================================
+document.getElementById('reset-btn').addEventListener('click', () => {
+  window._pathBHandler = false;
+  activePath = null;
+  currentState = 0;
+
+  // Reset flow steps
+  document.getElementById('flow-summary').textContent = '2 Email | 1 SMS';
+  document.getElementById('flow-summary').classList.remove('flow-msg-summary-update');
+  document.getElementById('flow-steps').innerHTML = `
+    <div class="flow-step">
+      <div class="step-icon email">&#9993;</div>
+      <div class="step-label"><strong>Step 1 - Email:</strong> End of Year Discount Announcement</div>
+    </div>
+    <div class="flow-connector"></div>
+    <div class="flow-step">
+      <div class="step-icon wait">&#9201;</div>
+      <div class="step-label">Wait</div>
+    </div>
+    <div class="flow-connector"></div>
+    <div class="flow-step">
+      <div class="step-icon sms">&#128172;</div>
+      <div class="step-label"><strong>Step 2 - SMS:</strong> Discount Reminder</div>
+    </div>
+    <div class="flow-connector"></div>
+    <div class="flow-step">
+      <div class="step-icon wait">&#9201;</div>
+      <div class="step-label">Wait</div>
+    </div>
+    <div class="flow-connector"></div>
+    <div class="flow-step">
+      <div class="step-icon email">&#9993;</div>
+      <div class="step-label"><strong>Step 3 - Email:</strong> Last Chance Discount Reminder</div>
+    </div>
+  `;
+
+  // Remove toasts
+  document.querySelectorAll('.undo-toast').forEach(t => t.remove());
+
+  state1();
+});
+
+// ===================================================
+// INIT
+// ===================================================
+state1();
+</script>
+</body>
+</html>

@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feature 1.1: Upfront Optimal Channel Mix — System Flowchart</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:#f0f2f5;overflow:hidden}
+.header{background:#032D60;color:#fff;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;height:52px}
+.header h1{font-size:17px;font-weight:600}
+.header .controls{display:flex;gap:10px;align-items:center}
+.header button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;padding:5px 14px;border-radius:4px;cursor:pointer;font-size:12px}
+.header button:hover{background:rgba(255,255,255,.22)}
+.view-toggle{position:fixed;top:64px;left:20px;background:#fff;padding:6px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.12);display:flex;gap:4px;z-index:50}
+.view-toggle button{background:#fff;border:1px solid #d8dde6;padding:7px 14px;border-radius:4px;cursor:pointer;font-size:12px;color:#181818}
+.view-toggle button.active{background:#0176D3;color:#fff;border-color:#0176D3}
+.view-toggle button:hover:not(.active){background:#f3f3f3}
+.canvas-wrap{width:100vw;height:calc(100vh - 52px);overflow:auto;position:relative}
+.canvas{position:relative;background:#fff;margin:16px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.08)}
+svg.lines{position:absolute;top:0;left:0;pointer-events:none}
+.nd{position:absolute;padding:14px 18px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.14);cursor:pointer;transition:transform .15s,box-shadow .15s;min-width:180px;max-width:260px;z-index:5}
+.nd:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.nd.active{outline:3px solid #0176D3;outline-offset:2px}
+.nd-t{font-size:13px;font-weight:700;margin-bottom:4px;line-height:1.3}
+.nd-s{font-size:11px;opacity:.8;line-height:1.4}
+.nd-b{display:inline-block;font-size:9px;font-weight:700;padding:2px 7px;border-radius:10px;margin-top:5px;text-transform:uppercase;letter-spacing:.4px;background:rgba(255,255,255,.3);color:inherit}
+.nd.start{background:#2E844A;color:#fff}
+.nd.llm{background:#5B5FC7;color:#fff}
+.nd.data{background:#0176D3;color:#fff}
+.nd.model{background:#E86305;color:#fff}
+.nd.decision{background:#FFB75D;color:#181818}
+.nd.decision .nd-b{background:#DD7A01;color:#fff}
+.nd.path{background:#00D4C3;color:#181818}
+.nd.path .nd-b{background:#0176D3;color:#fff}
+.nd.flow{background:#7F8DE1;color:#fff}
+.nd.end{background:#2E844A;color:#fff}
+.nd.fallback{background:#EA001E;color:#fff}
+.legend{position:fixed;bottom:20px;left:20px;background:#fff;padding:14px 16px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.12);z-index:50}
+.legend h3{font-size:11px;font-weight:700;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px;color:#181818}
+.legend-items{display:flex;flex-direction:column;gap:6px}
+.legend-item{display:flex;align-items:center;gap:8px}
+.legend-c{width:28px;height:16px;border-radius:3px}
+.legend-l{font-size:11px;color:#181818}
+.dp{position:fixed;right:0;top:52px;width:380px;height:calc(100vh - 52px);background:#fff;box-shadow:-2px 0 8px rgba(0,0,0,.12);transform:translateX(100%);transition:transform .25s ease;overflow-y:auto;z-index:100}
+.dp.open{transform:translateX(0)}
+.dp .xb{position:absolute;top:12px;right:12px;background:none;border:none;font-size:22px;cursor:pointer;color:#706E6B;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:4px}
+.dp .xb:hover{background:#f3f3f3}
+.dc{padding:20px}
+.dc h2{font-size:18px;margin-bottom:6px;color:#181818}
+.dc .dt{font-size:11px;color:#706E6B;margin-bottom:14px;text-transform:uppercase;letter-spacing:.5px}
+.dc .ds{margin-bottom:16px}
+.dc .ds h3{font-size:13px;font-weight:700;margin-bottom:6px;color:#181818}
+.dc .ds p,.dc .ds ul{font-size:12px;line-height:1.6;color:#181818}
+.dc .ds ul{padding-left:18px}
+.dc .ds li{margin-bottom:5px}
+.dc .mg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.dc .m{background:#f3f3f3;padding:10px;border-radius:6px}
+.dc .ml{font-size:10px;color:#706E6B;margin-bottom:3px;text-transform:uppercase;letter-spacing:.4px}
+.dc .mv{font-size:16px;font-weight:700;color:#181818}
+.cl{position:absolute;font-size:10px;font-weight:700;color:#706E6B;background:#fff;padding:3px 7px;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.12);z-index:4;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="header">
+<h1>Feature 1.1: Upfront Optimal Channel Mix — System Architecture & Flow</h1>
+<div class="controls">
+<button onclick="zoomOut()">−</button>
+<button id="zoomLabel" onclick="resetZoom()">100%</button>
+<button onclick="zoomIn()">+</button>
+<button onclick="centerView()">Center</button>
+</div>
+</div>
+<div class="view-toggle">
+<button class="active" id="btn-arch" onclick="go('architecture',this)">Architecture</button>
+<button id="btn-user" onclick="go('user-flow',this)">User Flow</button>
+<button id="btn-data" onclick="go('data-flow',this)">Data Flow</button>
+</div>
+<div class="canvas-wrap" id="wrap">
+<div class="canvas" id="canvas"></div>
+</div>
+<div class="legend">
+<h3>Legend</h3>
+<div class="legend-items">
+<div class="legend-item"><div class="legend-c" style="background:#2E844A"></div><div class="legend-l">Start / End</div></div>
+<div class="legend-item"><div class="legend-c" style="background:#5B5FC7"></div><div class="legend-l">LLM Processing</div></div>
+<div class="legend-item"><div class="legend-c" style="background:#0176D3"></div><div class="legend-l">Data / Storage</div></div>
+<div class="legend-item"><div class="legend-c" style="background:#E86305"></div><div class="legend-l">ML Model</div></div>
+<div class="legend-item"><div class="legend-c" style="background:#FFB75D"></div><div class="legend-l">Decision Point</div></div>
+<div class="legend-item"><div class="legend-c" style="background:#00D4C3"></div><div class="legend-l">User Action</div></div>
+<div class="legend-item"><div class="legend-c" style="background:#EA001E"></div><div class="legend-l">Fallback / Error</div></div>
+</div>
+</div>
+<div class="dp" id="dp">
+<button class="xb" onclick="closeDP()">×</button>
+<div class="dc" id="dc"></div>
+</div>
+
+<script>
+/* ── node detail data ── */
+var D={
+'user-input':{t:'Campaign Brief Input',tp:'User Entry Point',d:'Marketer describes campaign in natural language via the Campaign Creation Agent chat interface.',li:['Input captures: campaign type, destinations, budget constraints, urgency signals','Example: "Re-engage lapsed EV customers in India, UK, Germany. Budget is tight."','Agent-native interaction — no forms or structured input required'],m:[{l:'Entry Point',v:'Agent Chat'},{l:'Input',v:'Natural Language'}]},
+'llm-extraction':{t:'LLM Weight Extraction',tp:'Agentforce Reasoning Engine',d:'Extracts campaign intent signals as continuous floats from natural language input.',li:['Extracts: budget_sensitivity (0-1), urgency_signal (0-1), W1, W2','All outputs clamped to [0,1] server-side','W1+W2 validated to sum to 1.0 (±0.01 tolerance)','Stability: 10× same brief must produce ±0.05 variance','Fallback: validation fail → campaign_type warm-start priors'],m:[{l:'Latency',v:'<15s'},{l:'Validation',v:'Server-side'}]},
+'consent-check':{t:'Consent Pool Check',tp:'Data Cloud Query',d:'Queries ConsentCheckLog__dlm to filter segment to consented contacts only. Runs BEFORE inference.',li:['Checks per-channel opt-in for Marketing Promotions','Calculates effective pool per channel per country','100% opt-out on channel → exclude from recommendation','Stale data: refresh > 2 hrs → flag low confidence'],m:[{l:'Latency',v:'<30s'},{l:'Timing',v:'T-15 from send'}]},
+'ci-fetch':{t:'3 Calculated Insights Fetch',tp:'Data Cloud',d:'Fetches pre-computed engagement & cost intelligence from Data Cloud CIs.',li:['CI 1: Per-contact engagement (open rate, click rate, recency)','CI 2: Per-country cost from Message Credits rate card','CI 3: Campaign type × channel perf from aggregated_campaign_history','Hourly refresh minimum (Blocker 9 dependency)','Freshness check: > 2 hrs stale → low confidence flag'],m:[{l:'Refresh',v:'Hourly'},{l:'Latency',v:'<30s'}]},
+'sample-check':{t:'Sample Size Check',tp:'Decision Point',d:'Checks if segment has sufficient historical data for model inference.',li:['Threshold: sample_size_n ≥ 1,000','Below threshold → cold start fallback','Per-country: if any country n < 1,000 → cold start for that country only'],m:[{l:'Threshold',v:'1,000'},{l:'Scope',v:'Per-country'}]},
+'cold-start':{t:'Cold Start Fallback',tp:'Fallback Logic',d:'Uses anonymized BU cohort aggregates when insufficient historical data.',li:['Warm start: industry × geo × size bucket averages','Anonymized cohort-level only — no individual identifiers','Zero cross-BU individual-level data leakage','Confidence < 0.50','UI: "Low confidence — based on campaign type averages"'],m:[{l:'Confidence',v:'< 0.50'},{l:'Source',v:'Cohort avg'}]},
+'xgboost':{t:'XGBoost Model Inference',tp:'Einstein Studio Model Builder',d:'Predicts optimal SMS/WhatsApp split via gradient-boosted trees on historical engagement data.',li:['Features: engagement (CI 1), cost (CI 2), campaign perf (CI 3), LLM weights','Trained on ssot__MessageEngagement__dlm','Sample-based: 10,000 contacts, not full 1M','Per-country: India, UK, Germany modeled separately','Go/no-go: >70% accuracy on held-out set before Beta'],m:[{l:'Latency',v:'<60s (10K)'},{l:'Accuracy',v:'>70%'}]},
+'rcs-bandit':{t:'RCS ε-Greedy Bandit',tp:'Custom Lightweight Service',d:'Contextual bandit for RCS allocation where historical data is limited.',li:['ε=0.20 exploration (20% exploratory sends)','Decays to ε=0.05 after 6 months','State: bandit weights in Custom Object (per-BU)','Wave Learning: updates weights between waves','Graduates to XGBoost in v2 (6 months data)'],m:[{l:'Explore',v:'ε=0.20'},{l:'Graduation',v:'6 months'}]},
+'utility-calc':{t:'Utility Function',tp:'Optimization Logic',d:'Combines engagement + cost scores into per-channel utility via weighted function.',li:['U(channel,country) = W1×engagement + W2×cost','W1+W2=1.0 (validated)','v1: W1+W2 only. v1.5 adds W3 (deliverability). v2 adds W4 (latency).','Safety floor: channel delivery < 85% → excluded entirely'],m:[{l:'v1 Weights',v:'W1 + W2'},{l:'Floor',v:'85% delivery'}]},
+'rec-card':{t:'Channel Mix Recommendation',tp:'Agent Response',d:'Agent displays per-country channel mix with 3-tier progressive disclosure.',li:['Tier 1 (visible): channel % per country, savings, confidence badge, rationale','Tier 2 (expand): per-channel engagement/cost/delivery detail','Tier 3 (on demand): model version, sample size, CI refresh','Confidence: High (0.80-1.0), Moderate (0.50-0.79), Low (<0.50)','Savings vs current practice (NOT vs all-SMS straw man)'],m:[{l:'Time',v:'<5 min'},{l:'Tiers',v:'3-level'}]},
+'path-dec':{t:'Marketer Decision Point',tp:'User Choice',d:'Marketer chooses one of three interaction paths.',li:['Path A: Accept and apply to Flow (one-click)','Path B: Natural language override ("more WhatsApp for Germany")','Path C: Manual slider adjustment (channel percentages)','Override logging: all B/C choices logged for v2 training','Target accept rate (Path A): >70%'],m:[{l:'Paths',v:'3 (A/B/C)'},{l:'Target',v:'>70% accept'}]},
+'path-a':{t:'Path A: Apply to Flow',tp:'One-Click Accept',d:'Preview shown → marketer confirms → Flow updates → 30s undo window.',li:['Preview: "This will set WhatsApp 58%, SMS 35%, RCS 7%. Apply?"','On confirm: Flow Decision element updates per country','Undo: 30 seconds post-apply','Campaign Preview updates with new WhatsApp + RCS steps'],m:[{l:'Clicks',v:'1 + confirm'},{l:'Undo',v:'30 seconds'}]},
+'path-b':{t:'Path B: NL Override',tp:'Conversational Override',d:'Marketer adjusts via natural language. Agent re-runs optimization.',li:['"Make it more WhatsApp-heavy for Germany"','LLM re-extracts weights with new constraint','Agent confirms interpretation before re-running','Shows updated recommendation with delta','Override logged: original → override + NL rationale'],m:[{l:'Re-run',v:'<15s'},{l:'Logging',v:'Full NL'}]},
+'path-c':{t:'Path C: Slider UI',tp:'Manual Adjustment',d:'Sliders per country: WhatsApp %, SMS %, RCS % (always sum to 100%).',li:['Controls channel percentages (NOT model weights)','Auto-normalize: total = 100% per country','Live delta: "Your split: $91.4K / Recommended: $83.2K / Delta: +$8.2K"','Keyboard: arrow ±1%, Shift+arrow ±10%','Override logged with manual percentages'],m:[{l:'Update',v:'Real-time'},{l:'Granularity',v:'1%'}]},
+'flow-upd':{t:'Flow Decision Update',tp:'Salesforce Flow',d:'Updates Flow Decision element path percentages per country with new channel mix.',li:['Per-country path %s updated','May require Metadata API call','Deployment lock handling','Campaign Preview reflects changes immediately'],m:[{l:'Update',v:'Metadata/Runtime'},{l:'Latency',v:'<5s'}]},
+'wave-dec':{t:'Send Strategy Decision',tp:'User Choice',d:'Agent recommends Wave Learning for re-engagement/promotional campaigns.',li:['Wave Learning: 5-wave phased send','Wave 1: 5% (50K) → 15 min analysis → Wave 2: 10% (100K)','Waves 3-N: ~200K batches, fully optimized','Instant Blast: all at once, no learning','Auto-downgrade if CI data stale → Instant Blast + notification'],m:[{l:'Waves',v:'5 default'},{l:'Window',v:'15 min'}]},
+'wave-learn':{t:'Wave Learning Execution',tp:'Multi-Wave Send',d:'Phased send with bandit weight updates between waves.',li:['Wave 1 → 15 min → signals → bandit update → Wave 2','RCS opt-out > 2× predicted → reduce RCS in Wave 2','RCS engagement > predicted → increase RCS','Bandit state: Custom Object (per-BU, per-campaign)','~2 hours for 1M contacts'],m:[{l:'Duration',v:'~2 hrs'},{l:'Signal',v:'Engagement + opt-out'}]},
+'inst-blast':{t:'Instant Blast Send',tp:'Single-Wave Send',d:'All contacts send simultaneously. No inter-wave learning.',li:['Used when: marketer selects OR CI data stale (auto-downgrade)','Channel mix fixed at recommendation time','~30 min for 1M contacts','RCS allocation frozen at ε-greedy rate'],m:[{l:'Duration',v:'~30 min'},{l:'Learning',v:'None'}]},
+'send':{t:'Campaign Send',tp:'Messaging Platform',d:'Messages dispatched via SMS/WhatsApp/RCS per optimized split.',li:['Tier 2: pre-computed CI cache lookup (<50ms/contact)','Deliverability floor: channel < 85% → excluded','Message Credits consumed per send','Engagement tracked in ssot__MessageEngagement__dlm'],m:[{l:'Tier 2',v:'<50ms'},{l:'Cache',v:'Pre-computed'}]},
+'engage':{t:'Engagement Capture',tp:'Data Cloud DMO',d:'Post-send: opens, clicks, opt-outs captured in ssot__MessageEngagement__dlm.',li:['Blocker 9: currently 24+ hrs latency (hourly required)','Feeds CI 1 (engagement) + CI 3 (campaign perf)','Monthly retrain pipeline: data → retrain → tournament → deploy'],m:[{l:'Current',v:'24+ hrs'},{l:'Target',v:'Hourly'}]},
+'retrain':{t:'Monthly Model Retrain',tp:'Feature 4.2 Engagement Loop',d:'XGBoost retrains monthly on fresh data. Model tournament before deploy.',li:['Monthly or when data volume > 10% threshold','Training: ssot__MessageEngagement__dlm (last 6 months)','Tournament: new vs production on held-out set','Deploy only if ≥2% accuracy lift','Bias audit: Einstein Discovery'],m:[{l:'Frequency',v:'Monthly'},{l:'Gate',v:'≥2% lift'}]},
+'done':{t:'Campaign Complete',tp:'End State',d:'Campaign scheduled. Marketer gets confirmation + Wave 1 notification.',li:['Summary: name, audience, mix, strategy, cost, savings','Schedule: immediate, date/time, or draft','Post-Wave 1: agent notifies with engagement analysis','Cost tracking: actual vs estimated, variance flagged if >10%'],m:[{l:'Savings',v:'$83,200'},{l:'Cost',v:'$316,760'}]}
+};
+
+var zoom=1,canvas,svgEl;
+
+function init(){
+  canvas=document.getElementById('canvas');
+  renderArch();
+}
+
+function nd(id,cls,x,y,title,sub,badge){
+  var d=document.createElement('div');
+  d.className='nd '+cls;
+  d.id=id;
+  d.style.cssText='left:'+x+'px;top:'+y+'px';
+  d.innerHTML='<div class="nd-t">'+title+'</div><div class="nd-s">'+sub+'</div>'+(badge?'<div class="nd-b">'+badge+'</div>':'');
+  d.addEventListener('click',function(){showDP(id)});
+  return d;
+}
+
+function arrow(x1,y1,x2,y2,color){
+  color=color||'#8B9DC3';
+  var dx=x2-x1,dy=y2-y1;
+  var len=Math.sqrt(dx*dx+dy*dy);
+  if(len<1)return;
+  var ux=dx/len,uy=dy/len;
+  // shorten end by 6px for arrowhead
+  var ex=x2-ux*6,ey=y2-uy*6;
+  // line
+  var line=document.createElementNS('http://www.w3.org/2000/svg','line');
+  line.setAttribute('x1',x1);line.setAttribute('y1',y1);
+  line.setAttribute('x2',ex);line.setAttribute('y2',ey);
+  line.setAttribute('stroke',color);line.setAttribute('stroke-width','2');
+  svgEl.appendChild(line);
+  // arrowhead
+  var a=Math.atan2(dy,dx);
+  var s=8;
+  var p1x=x2,p1y=y2;
+  var p2x=x2-s*Math.cos(a-0.4),p2y=y2-s*Math.sin(a-0.4);
+  var p3x=x2-s*Math.cos(a+0.4),p3y=y2-s*Math.sin(a+0.4);
+  var pg=document.createElementNS('http://www.w3.org/2000/svg','polygon');
+  pg.setAttribute('points',p1x+','+p1y+' '+p2x+','+p2y+' '+p3x+','+p3y);
+  pg.setAttribute('fill',color);
+  svgEl.appendChild(pg);
+}
+
+function lbl(x,y,text){
+  var d=document.createElement('div');
+  d.className='cl';
+  d.style.cssText='left:'+x+'px;top:'+y+'px';
+  d.textContent=text;
+  canvas.appendChild(d);
+}
+
+function mkSvg(w,h){
+  svgEl=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svgEl.classList.add('lines');
+  svgEl.setAttribute('width',w);
+  svgEl.setAttribute('height',h);
+  svgEl.style.cssText='width:'+w+'px;height:'+h+'px';
+  return svgEl;
+}
+
+/* ── Architecture View ── */
+function renderArch(){
+  canvas.innerHTML='';
+  canvas.style.width='3200px';
+  canvas.style.height='1150px';
+  canvas.appendChild(mkSvg(3200,1150));
+
+  // Row 1: Input
+  canvas.appendChild(nd('user-input','start',60,80,'Campaign Brief Input','Natural language via Agent','Entry'));
+  canvas.appendChild(nd('llm-extraction','llm',60,230,'LLM Weight Extraction','budget_sensitivity, urgency_signal','Agentforce'));
+
+  // Row 2: Data
+  canvas.appendChild(nd('consent-check','data',420,80,'Consent Pool Check','ConsentCheckLog__dlm','Data Cloud'));
+  canvas.appendChild(nd('ci-fetch','data',420,230,'3 CI Fetch','Engagement + Cost + Campaign','Data Cloud'));
+
+  // Row 3: Decision
+  canvas.appendChild(nd('sample-check','decision',780,140,'Sample Size ≥ 1,000?','Route to model or fallback','Decision'));
+  canvas.appendChild(nd('cold-start','fallback',780,310,'Cold Start Fallback','Anonymized BU cohort aggregates','Fallback'));
+
+  // Row 4: Models
+  canvas.appendChild(nd('xgboost','model',1120,70,'XGBoost Inference','SMS / WhatsApp scores','Einstein Studio'));
+  canvas.appendChild(nd('rcs-bandit','model',1120,220,'RCS ε-Greedy Bandit','Contextual exploration ε=0.20','Custom'));
+  canvas.appendChild(nd('utility-calc','model',1120,380,'Utility Calculation','W1×engagement + W2×cost','Logic'));
+
+  // Row 5: Recommendation
+  canvas.appendChild(nd('rec-card','llm',1480,160,'Channel Mix Recommendation','3-tier card + confidence score','Agent Response'));
+
+  // Row 6: Paths
+  canvas.appendChild(nd('path-dec','decision',1820,160,'Marketer Decision','Accept / Override / Sliders','Choice'));
+  canvas.appendChild(nd('path-a','path',2140,40,'Path A: Apply to Flow','Preview + Confirm + 30s Undo','One-Click'));
+  canvas.appendChild(nd('path-b','path',2140,180,'Path B: NL Override','Re-run with adjusted weights','Conversational'));
+  canvas.appendChild(nd('path-c','path',2140,320,'Path C: Slider UI','Manual % per country','Manual'));
+
+  // Row 7: Flow + Strategy
+  canvas.appendChild(nd('flow-upd','flow',2520,160,'Flow Decision Update','Path %s per country applied','Salesforce Flow'));
+  canvas.appendChild(nd('wave-dec','decision',2520,340,'Send Strategy','Wave Learning vs Instant Blast','Choice'));
+
+  // Row 8: Execution
+  canvas.appendChild(nd('wave-learn','flow',2780,340,'Wave Learning','5 waves + bandit updates','Phased'));
+  canvas.appendChild(nd('inst-blast','flow',2780,500,'Instant Blast','Single send, no learning','Single'));
+
+  // Row 9: Send + Feedback Loop
+  canvas.appendChild(nd('send','end',2780,660,'Campaign Send','SMS / WA / RCS dispatch','Messaging'));
+  canvas.appendChild(nd('engage','data',2380,820,'Engagement Capture','Opens, clicks, opt-outs','Data Cloud'));
+  canvas.appendChild(nd('retrain','model',1900,820,'Monthly Retrain','Model tournament + deploy','Engagement Loop'));
+  canvas.appendChild(nd('done','end',1480,820,'Campaign Complete','Savings: $83,200 saved','Complete'));
+
+  // ── Connectors ──
+  // Input → LLM
+  arrow(170,148,170,230);
+  // LLM → Consent, CI
+  arrow(250,130,420,130);
+  arrow(250,280,420,280);
+  // Consent/CI → Sample check
+  arrow(640,130,780,190);
+  arrow(640,280,780,200);
+  // Sample → XGBoost (yes)
+  arrow(980,170,1120,130);
+  lbl(1000,138,'n ≥ 1K');
+  // Sample → Cold start (no)
+  arrow(980,200,880,310);
+  lbl(900,260,'n < 1K');
+  // Cold start → Utility
+  arrow(980,370,1120,430);
+  // XGBoost → Utility
+  arrow(1320,130,1230,380);
+  // Bandit → Utility
+  arrow(1320,280,1230,380);
+  // Sample → Bandit
+  arrow(980,185,1120,270);
+  // Utility → Recommendation
+  arrow(1320,430,1580,228);
+  // Rec → Path Decision
+  arrow(1700,210,1820,210);
+  // Path Decision → A/B/C
+  arrow(2020,180,2140,100);
+  arrow(2020,210,2140,230);
+  arrow(2020,230,2140,370);
+  // A/B/C → Flow Update
+  arrow(2340,100,2520,210);
+  arrow(2340,230,2520,215);
+  arrow(2340,370,2520,220);
+  // Flow → Wave Decision
+  arrow(2620,228,2620,340);
+  // Wave Decision → Wave Learning
+  arrow(2720,380,2780,390);
+  lbl(2725,360,'Phased');
+  // Wave Decision → Instant
+  arrow(2720,400,2780,550);
+  lbl(2725,480,'Instant');
+  // Wave → Send
+  arrow(2880,400,2880,660);
+  // Instant → Send
+  arrow(2880,560,2880,660);
+  // Send → Engage
+  arrow(2880,728,2580,870);
+  // Engage → Retrain
+  arrow(2380,870,2100,870);
+  // Retrain → Done (flywheel)
+  arrow(1900,870,1680,870);
+  // Flywheel label
+  lbl(2000,790,'Data Flywheel →');
+}
+
+/* ── User Flow View ── */
+function renderUser(){
+  canvas.innerHTML='';
+  canvas.style.width='2800px';
+  canvas.style.height='500px';
+  canvas.appendChild(mkSvg(2800,500));
+
+  canvas.appendChild(nd('user-input','start',80,120,'Marketer Types Brief','"Re-engage lapsed EV customers..."','Start'));
+  canvas.appendChild(nd('llm-extraction','llm',420,120,'Agent Analyzes','Extracts intent signals','5-15s'));
+  canvas.appendChild(nd('rec-card','llm',760,120,'Agent Recommends','Per-country channel mix','<5 min'));
+  canvas.appendChild(nd('path-dec','decision',1100,120,'Marketer Chooses','Accept / Override / Adjust','Decision'));
+  canvas.appendChild(nd('path-a','path',1440,40,'Accept Recommendation','Preview → Confirm → Undo','Path A'));
+  canvas.appendChild(nd('path-b','path',1440,170,'Override via Chat','"More WhatsApp for Germany"','Path B'));
+  canvas.appendChild(nd('path-c','path',1440,300,'Adjust Sliders','Manual % per country','Path C'));
+  canvas.appendChild(nd('flow-upd','flow',1800,170,'Flow Updated','Channel %s applied','Applied'));
+  canvas.appendChild(nd('wave-dec','decision',2080,170,'Send Strategy?','Phased vs Instant','Choice'));
+  canvas.appendChild(nd('send','end',2380,100,'Campaign Sends','Multi-wave or single batch','Active'));
+  canvas.appendChild(nd('done','end',2380,280,'Campaign Complete','$83,200 saved','Done'));
+
+  arrow(270,170,420,170);
+  arrow(610,170,760,170);
+  arrow(950,170,1100,170);
+  arrow(1300,150,1440,100);
+  arrow(1300,170,1440,220);
+  arrow(1300,200,1440,350);
+  arrow(1640,100,1800,220);
+  arrow(1640,220,1800,220);
+  arrow(1640,350,1800,225);
+  arrow(2000,220,2080,220);
+  arrow(2280,200,2380,160);
+  lbl(2290,150,'Go');
+  arrow(2280,230,2380,330);
+  lbl(2290,290,'Done');
+}
+
+/* ── Data Flow View ── */
+function renderData(){
+  canvas.innerHTML='';
+  canvas.style.width='2800px';
+  canvas.style.height='800px';
+  canvas.appendChild(mkSvg(2800,800));
+
+  canvas.appendChild(nd('user-input','start',80,180,'Campaign Brief','NL input via Agent','Input'));
+  canvas.appendChild(nd('llm-extraction','llm',420,100,'LLM Weights','W1, W2, budget, urgency','Extracted'));
+  canvas.appendChild(nd('ci-fetch','data',420,260,'3 Calculated Insights','Engagement + Cost + Perf','Data Cloud'));
+  canvas.appendChild(nd('consent-check','data',420,420,'Consent Pool','Consented contacts only','Data Cloud'));
+  canvas.appendChild(nd('xgboost','model',820,180,'XGBoost','SMS / WA scores','Model'));
+  canvas.appendChild(nd('rcs-bandit','model',820,340,'RCS Bandit','RCS score ε=0.20','Model'));
+  canvas.appendChild(nd('utility-calc','model',1180,260,'Utility Calc','Combined scores','Logic'));
+  canvas.appendChild(nd('rec-card','llm',1520,260,'Recommendation','Per-country %s','Output'));
+  canvas.appendChild(nd('flow-upd','flow',1860,260,'Flow Decision','Path %s updated','Flow'));
+  canvas.appendChild(nd('send','end',2200,260,'Send','Tier 2 CI cache','Execute'));
+  canvas.appendChild(nd('engage','data',2200,440,'Engagement DMO','Opens, clicks, opt-outs','Capture'));
+  canvas.appendChild(nd('retrain','model',1860,600,'Retrain','Monthly model update','Loop'));
+  canvas.appendChild(nd('ci-fetch','data',1520,600,'CIs Updated','Hourly refresh','Feedback'));
+
+  // Brief → LLM, CIs, Consent
+  arrow(270,230,420,160);
+  arrow(270,240,420,310);
+  arrow(270,250,420,470);
+  // LLM → XGBoost
+  arrow(610,160,820,230);
+  // CIs → XGBoost, Bandit
+  arrow(610,310,820,240);
+  arrow(610,400,820,390);
+  // Consent → XGBoost (gating)
+  arrow(610,470,820,250);
+  // XGBoost → Utility
+  arrow(1020,240,1180,300);
+  // Bandit → Utility
+  arrow(1020,390,1180,320);
+  // Utility → Rec
+  arrow(1380,310,1520,310);
+  // Rec → Flow
+  arrow(1720,310,1860,310);
+  // Flow → Send
+  arrow(2060,310,2200,310);
+  // Send → Engage
+  arrow(2300,330,2300,440);
+  // Engage → Retrain
+  arrow(2300,510,2060,650);
+  // Retrain → CIs (loop)
+  arrow(1860,650,1720,650);
+  lbl(1740,620,'Monthly');
+  // CIs → back to CIs input
+  arrow(1520,650,610,360);
+  lbl(1000,570,'Hourly CI refresh →');
+}
+
+/* ── View switching ── */
+function go(view,btn){
+  document.querySelectorAll('.view-toggle button').forEach(function(b){b.classList.remove('active')});
+  btn.classList.add('active');
+  closeDP();
+  if(view==='architecture')renderArch();
+  else if(view==='user-flow')renderUser();
+  else renderData();
+}
+
+/* ── Detail Panel ── */
+function showDP(id){
+  var info=D[id];
+  if(!info)return;
+  document.querySelectorAll('.nd').forEach(function(n){n.classList.remove('active')});
+  var el=document.getElementById(id);
+  if(el)el.classList.add('active');
+  var h='<h2>'+info.t+'</h2><div class="dt">'+info.tp+'</div>';
+  h+='<div class="ds"><h3>Overview</h3><p>'+info.d+'</p></div>';
+  if(info.li){
+    h+='<div class="ds"><h3>Details</h3><ul>';
+    info.li.forEach(function(i){h+='<li>'+i+'</li>'});
+    h+='</ul></div>';
+  }
+  if(info.m){
+    h+='<div class="ds"><h3>Metrics</h3><div class="mg">';
+    info.m.forEach(function(i){h+='<div class="m"><div class="ml">'+i.l+'</div><div class="mv">'+i.v+'</div></div>'});
+    h+='</div></div>';
+  }
+  document.getElementById('dc').innerHTML=h;
+  document.getElementById('dp').classList.add('open');
+}
+function closeDP(){
+  document.getElementById('dp').classList.remove('open');
+  document.querySelectorAll('.nd').forEach(function(n){n.classList.remove('active')});
+}
+
+/* ── Zoom ── */
+function zoomIn(){zoom=Math.min(zoom+0.15,2);applyZ()}
+function zoomOut(){zoom=Math.max(zoom-0.15,0.4);applyZ()}
+function resetZoom(){zoom=1;applyZ()}
+function applyZ(){
+  canvas.style.transform='scale('+zoom+')';
+  canvas.style.transformOrigin='0 0';
+  document.getElementById('zoomLabel').textContent=Math.round(zoom*100)+'%';
+}
+function centerView(){
+  var w=document.getElementById('wrap');
+  w.scrollLeft=0;w.scrollTop=0;
+}
+
+/* ── Init ── */
+window.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>

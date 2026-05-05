@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IMRS Feature 1.2 — AI Content Generation & Transformation | Salesforce Marketing Cloud</title>
+<style>
+/* ===================== RESET & BASE ===================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 14px; scroll-behavior: smooth; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  background: #F3F3F3;
+  color: #181818;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+button { cursor: pointer; font-family: inherit; }
+input { font-family: inherit; }
+
+/* ===================== TOP NAV ===================== */
+.sf-topnav {
+  background: #032D60;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+}
+.sf-topnav .logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 24px;
+}
+.sf-topnav .logo svg { width: 28px; height: 28px; }
+.sf-topnav .logo span {
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+.sf-topnav .nav-items {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex: 1;
+  overflow-x: auto;
+}
+.sf-topnav .nav-items a {
+  color: rgba(255,255,255,0.85);
+  text-decoration: none;
+  font-size: 13px;
+  padding: 14px 12px;
+  white-space: nowrap;
+  position: relative;
+  transition: color 0.2s;
+}
+.sf-topnav .nav-items a:hover { color: #fff; }
+.sf-topnav .nav-items a.active {
+  color: #fff;
+  font-weight: 600;
+}
+.sf-topnav .nav-items a.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 12px; right: 12px;
+  height: 3px;
+  background: #1B96FF;
+  border-radius: 3px 3px 0 0;
+}
+.sf-topnav .nav-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+}
+.sf-topnav .nav-right .icon-btn {
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.85);
+  font-size: 18px;
+  padding: 6px;
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+.sf-topnav .nav-right .icon-btn:hover { background: rgba(255,255,255,0.1); }
+.sf-topnav .nav-right .avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #5B5FC7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ===================== MAIN LAYOUT ===================== */
+.main-layout {
+  display: flex;
+  margin-top: 48px;
+  min-height: calc(100vh - 48px);
+}
+
+/* ===================== LEFT PANEL ===================== */
+.left-panel {
+  flex: 1;
+  max-width: calc(100% - 420px);
+  padding: 24px 32px;
+  overflow-y: auto;
+  height: calc(100vh - 48px);
+}
+.breadcrumb {
+  font-size: 12px;
+  color: #706E6B;
+  margin-bottom: 8px;
+}
+.breadcrumb a { color: #0176D3; text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+.page-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #181818;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.page-title .subtitle {
+  font-size: 13px;
+  color: #706E6B;
+  font-weight: 400;
+}
+.tabs {
+  display: flex;
+  border-bottom: 1px solid #DDDBDA;
+  margin-bottom: 24px;
+}
+.tabs .tab {
+  padding: 10px 20px;
+  font-size: 14px;
+  color: #706E6B;
+  border: none;
+  background: none;
+  position: relative;
+  transition: color 0.2s;
+}
+.tabs .tab:hover { color: #181818; }
+.tabs .tab.active {
+  color: #0176D3;
+  font-weight: 600;
+}
+.tabs .tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px; left: 0; right: 0;
+  height: 3px;
+  background: #0176D3;
+  border-radius: 3px 3px 0 0;
+}
+
+/* Campaign Preview Card */
+.campaign-card {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  overflow: hidden;
+}
+.campaign-card-header {
+  background: #FAFAF9;
+  border-bottom: 1px solid #DDDBDA;
+  padding: 16px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+.campaign-card-header .field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.campaign-card-header .field label {
+  font-size: 11px;
+  color: #706E6B;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+.campaign-card-header .field span {
+  font-size: 13px;
+  color: #181818;
+  font-weight: 500;
+}
+.campaign-card-body { padding: 16px 20px; }
+
+/* Flow Steps */
+.flow-steps { display: flex; flex-direction: column; gap: 0; }
+.flow-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+.flow-step .step-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+.flow-step .step-icon.email { background: #FEE4E4; color: #EA001E; }
+.flow-step .step-icon.sms { background: #FEF0E1; color: #DD7A01; }
+.flow-step .step-icon.wait { background: #EEF1F6; color: #706E6B; }
+.flow-step .step-icon.whatsapp { background: #E5F6DF; color: #25D366; }
+.flow-step .step-icon.rcs { background: #E8F4FD; color: #0176D3; }
+.flow-step .step-label { font-size: 13px; color: #181818; }
+.flow-step .step-label strong { font-weight: 600; }
+.flow-connector {
+  width: 2px;
+  height: 16px;
+  background: #DDDBDA;
+  margin-left: 15px;
+}
+
+/* ===================== RIGHT PANEL — AGENT ===================== */
+.agent-panel {
+  width: 420px;
+  min-width: 420px;
+  background: #fff;
+  border-left: 1px solid #DDDBDA;
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 48px);
+  position: fixed;
+  top: 48px;
+  right: 0;
+  box-shadow: -4px 0 16px rgba(0,0,0,0.06);
+}
+.agent-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid #DDDBDA;
+  background: #FAFAF9;
+}
+.agent-header .title-area {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.agent-header .title-area .agent-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #181818;
+}
+.agent-header .title-area .dropdown-arrow {
+  font-size: 10px;
+  color: #706E6B;
+}
+.agent-header .header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.agent-header .header-actions button {
+  background: none;
+  border: none;
+  color: #706E6B;
+  font-size: 16px;
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+.agent-header .header-actions button:hover { background: #F3F3F3; }
+
+/* Chat Area */
+.agent-chat {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scroll-behavior: smooth;
+}
+
+/* Input area */
+.agent-input {
+  border-top: 1px solid #DDDBDA;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #FAFAF9;
+}
+.agent-input input {
+  flex: 1;
+  border: 1px solid #DDDBDA;
+  border-radius: 20px;
+  padding: 10px 16px;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  background: #fff;
+}
+.agent-input input:focus {
+  border-color: #0176D3;
+  box-shadow: 0 0 0 2px rgba(1,118,211,0.2);
+}
+.agent-input input:disabled {
+  background: #F3F3F3;
+  color: #999;
+}
+.agent-input .send-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #0176D3;
+  color: #fff;
+  border: none;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+.agent-input .send-btn:hover { background: #014486; }
+.agent-input .send-btn:disabled { opacity: 0.5; }
+
+/* Message bubbles */
+.msg {
+  display: flex;
+  gap: 8px;
+  max-width: 100%;
+  animation: msgSlideIn 0.3s ease-out;
+}
+@keyframes msgSlideIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.msg .avatar-sm {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.msg .avatar-sm.agent {
+  background: linear-gradient(135deg, #7B61FF, #0176D3);
+  color: #fff;
+}
+.msg .avatar-sm.user {
+  background: #DDDBDA;
+  color: #706E6B;
+}
+.msg .bubble {
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  max-width: calc(100% - 40px);
+}
+.msg.agent-msg .bubble {
+  background: #F3F3F3;
+  color: #181818;
+  border-bottom-left-radius: 4px;
+}
+.msg.user-msg {
+  flex-direction: row-reverse;
+}
+.msg.user-msg .bubble {
+  background: #E8F4FD;
+  color: #181818;
+  border-bottom-right-radius: 4px;
+}
+
+/* Brief card inside chat */
+.brief-card-inline {
+  background: #fff;
+  border: 1px solid #DDDBDA;
+  border-radius: 8px;
+  padding: 14px;
+  margin-top: 8px;
+}
+.brief-card-inline .brief-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #181818;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.brief-card-inline .brief-field {
+  font-size: 12px;
+  color: #706E6B;
+  margin-bottom: 4px;
+}
+.brief-card-inline .brief-field strong {
+  color: #181818;
+  font-weight: 600;
+}
+
+/* Action buttons in chat */
+.action-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid #DDDBDA;
+  background: #fff;
+  color: #181818;
+  transition: all 0.2s;
+}
+.action-btn:hover { background: #F3F3F3; border-color: #0176D3; }
+.action-btn.primary { background: #0176D3; color: #fff; border-color: #0176D3; }
+.action-btn.primary:hover { background: #014486; }
+.action-btn.selected { background: #E5F6DF; border-color: #2E844A; color: #2E844A; }
+.action-btn.secondary { background: #fff; color: #0176D3; border-color: #0176D3; }
+.action-btn:disabled { opacity: 0.5; cursor: default; }
+.feedback-icons {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: 4px;
+}
+.feedback-icons button {
+  background: none;
+  border: none;
+  font-size: 14px;
+  color: #706E6B;
+  padding: 2px;
+  transition: color 0.2s;
+}
+.feedback-icons button:hover { color: #181818; }
+
+/* Typing indicator */
+.typing-indicator {
+  display: flex;
+  gap: 4px;
+  padding: 8px 14px;
+}
+.typing-indicator .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #706E6B;
+  animation: typingBounce 1.4s infinite;
+}
+.typing-indicator .dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-indicator .dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typingBounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+
+/* ===================== CONTENT VARIANT CARDS ===================== */
+.content-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+}
+.content-grid .grid-header {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #706E6B;
+  padding: 8px 12px;
+  text-align: center;
+}
+.variant-card {
+  background: #fff;
+  border-radius: 8px;
+  border: 1px solid #DDDBDA;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+}
+.variant-card:hover {
+  box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  transform: translateY(-1px);
+}
+.variant-card.expanded {
+  grid-column: 1 / -1;
+  cursor: default;
+}
+.variant-card .card-border {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 4px;
+}
+.variant-card .card-border.whatsapp { background: #25D366; }
+.variant-card .card-border.sms { background: #DD7A01; }
+.variant-card .card-border.rcs { background: #0176D3; }
+
+.variant-card .card-top {
+  padding: 10px 12px 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.variant-card .card-top .channel-locale {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.variant-card .card-top .channel-locale .ch-icon {
+  font-size: 14px;
+}
+.variant-card .card-top .channel-locale .locale-flag {
+  font-size: 14px;
+}
+.triage-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.triage-badge.green { background: #E5F6DF; color: #2E844A; }
+.triage-badge.yellow { background: #FEF0E1; color: #DD7A01; }
+.triage-badge.red { background: #FEE4E4; color: #EA001E; }
+.triage-badge.fixed { background: #E5F6DF; color: #2E844A; border: 1px dashed #2E844A; }
+.triage-badge.pending { background: #FEF0E1; color: #DD7A01; }
+
+.variant-card .card-preview {
+  padding: 0 12px 10px 16px;
+  font-size: 12px;
+  color: #444;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.variant-card .card-validation {
+  padding: 6px 12px 8px 16px;
+  font-size: 11px;
+  color: #706E6B;
+  border-top: 1px solid #F3F3F3;
+}
+
+/* Tier 2 — expanded content */
+.variant-detail {
+  display: none;
+  padding: 16px;
+  border-top: 1px solid #DDDBDA;
+  background: #FAFAF9;
+  animation: fadeIn 0.3s;
+}
+.variant-card.expanded .variant-detail { display: block; }
+.variant-detail .full-content {
+  background: #fff;
+  border: 1px solid #DDDBDA;
+  border-radius: 6px;
+  padding: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  margin-bottom: 12px;
+  white-space: pre-wrap;
+}
+.variant-detail .validation-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.variant-detail .validation-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.variant-detail .validation-item .v-icon { font-size: 14px; }
+.variant-detail .detail-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* Tier 3 */
+.tier3-panel {
+  display: none;
+  background: #F3F3F3;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-top: 10px;
+  font-size: 11px;
+  color: #706E6B;
+}
+.tier3-panel.open { display: block; }
+.tier3-panel .info-row { margin-bottom: 4px; }
+.tier3-panel .info-row strong { color: #181818; }
+
+/* ===================== ENCODING DIFF ===================== */
+.encoding-diff {
+  background: #fff;
+  border: 1px solid #DDDBDA;
+  border-radius: 8px;
+  padding: 14px;
+  margin-top: 8px;
+}
+.encoding-diff .diff-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #181818;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.diff-line {
+  font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  margin-bottom: 4px;
+  line-height: 1.5;
+}
+.diff-line.removed {
+  background: #FEE4E4;
+  color: #8B0000;
+}
+.diff-line.removed .highlight {
+  background: #FF9999;
+  padding: 1px 3px;
+  border-radius: 2px;
+  font-weight: 700;
+}
+.diff-line.added {
+  background: #E5F6DF;
+  color: #1B5E20;
+}
+.diff-line.added .highlight {
+  background: #81C784;
+  padding: 1px 3px;
+  border-radius: 2px;
+  font-weight: 700;
+}
+.cost-callout {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #FEF0E1;
+  border: 1px solid #DD7A01;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 12px;
+  color: #9C5B00;
+  margin-top: 8px;
+}
+.cost-callout.saved {
+  background: #E5F6DF;
+  border-color: #2E844A;
+  color: #2E844A;
+}
+
+/* ===================== GENERATION PROGRESS ===================== */
+.gen-progress-card {
+  background: #fff;
+  border: 1px solid #DDDBDA;
+  border-radius: 8px;
+  padding: 14px;
+  margin-top: 8px;
+}
+.gen-progress-bar-container {
+  background: #F3F3F3;
+  border-radius: 8px;
+  height: 8px;
+  overflow: hidden;
+  margin: 10px 0 8px 0;
+}
+.gen-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #0176D3, #7B61FF);
+  border-radius: 8px;
+  width: 0%;
+  transition: width 0.5s ease;
+}
+.gen-phase-label {
+  font-size: 12px;
+  color: #706E6B;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.gen-phase-label .spinner-sm {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #DDDBDA;
+  border-top-color: #0176D3;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.gen-counter {
+  font-size: 11px;
+  color: #706E6B;
+  margin-top: 4px;
+}
+
+/* ===================== TRIAGE SUMMARY ===================== */
+.triage-summary {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  background: #fff;
+  border-radius: 8px;
+  border: 1px solid #DDDBDA;
+}
+.triage-summary .triage-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.triage-summary .triage-item .count {
+  font-size: 20px;
+  font-weight: 700;
+}
+.triage-summary .triage-item.green .count { color: #2E844A; }
+.triage-summary .triage-item.yellow .count { color: #DD7A01; }
+.triage-summary .triage-item.red .count { color: #EA001E; }
+
+/* ===================== ACTIVATION GRID ===================== */
+.activation-grid {
+  background: #fff;
+  border: 1px solid #DDDBDA;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+.activation-grid table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.activation-grid th {
+  background: #FAFAF9;
+  border-bottom: 1px solid #DDDBDA;
+  padding: 8px 12px;
+  text-align: left;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #706E6B;
+  font-weight: 600;
+}
+.activation-grid td {
+  padding: 8px 12px;
+  border-bottom: 1px solid #F3F3F3;
+}
+.activation-grid .status-active {
+  color: #2E844A;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.activation-grid .status-pending {
+  color: #DD7A01;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.activation-grid .status-submitted {
+  color: #706E6B;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ===================== SKELETON LOADING ===================== */
+.skeleton-card {
+  background: #fff;
+  border-radius: 8px;
+  border: 1px solid #DDDBDA;
+  padding: 16px;
+  overflow: hidden;
+}
+.skeleton-line {
+  height: 12px;
+  background: linear-gradient(90deg, #F3F3F3 25%, #E0E0E0 50%, #F3F3F3 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 4px;
+  margin-bottom: 8px;
+}
+.skeleton-line.short { width: 60%; }
+.skeleton-line.medium { width: 80%; }
+.skeleton-line.long { width: 95%; }
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ===================== MISC ===================== */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.hidden { display: none !important; }
+
+/* Progress dots */
+.progress-bar-container {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(calc(-50% - 210px));
+  background: #fff;
+  border: 1px solid #DDDBDA;
+  border-radius: 20px;
+  padding: 8px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 200;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+}
+.progress-dots { display: flex; gap: 6px; }
+.pdot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #DDDBDA;
+  transition: all 0.3s;
+}
+.pdot.active {
+  background: #0176D3;
+  box-shadow: 0 0 0 3px rgba(1,118,211,0.2);
+}
+.pdot.done { background: #2E844A; }
+#progress-label {
+  font-size: 11px;
+  color: #706E6B;
+  white-space: nowrap;
+}
+
+/* Reset button */
+.reset-btn {
+  position: fixed;
+  bottom: 16px;
+  right: 440px;
+  background: #fff;
+  border: 1px solid #DDDBDA;
+  border-radius: 20px;
+  padding: 8px 18px;
+  font-size: 12px;
+  color: #706E6B;
+  z-index: 200;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  transition: all 0.2s;
+}
+.reset-btn:hover { background: #F3F3F3; color: #181818; }
+
+/* Channel pill inline */
+.channel-pill-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 8px;
+}
+.channel-pill-inline.wa { background: #E5F6DF; color: #1B7A33; }
+.channel-pill-inline.sms { background: #FEF0E1; color: #9C5B00; }
+.channel-pill-inline.rcs { background: #E8F4FD; color: #0B5CAB; }
+
+/* Summary stats */
+.summary-stat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  font-size: 13px;
+}
+.summary-stat .stat-num {
+  font-size: 22px;
+  font-weight: 700;
+}
+.summary-stat .stat-num.green { color: #2E844A; }
+.summary-stat .stat-num.blue { color: #0176D3; }
+.summary-stat .stat-num.amber { color: #DD7A01; }
+
+/* Reco card (from 1.1) */
+.reco-card {
+  background: #fff;
+  border: 1px solid #DDDBDA;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 8px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+.reco-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: linear-gradient(135deg, #FAFAF9, #F3F3F3);
+  border-bottom: 1px solid #DDDBDA;
+}
+.reco-card-header .reco-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #181818;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.confidence-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.confidence-badge.high { background: #E5F6DF; color: #2E844A; }
+.reco-card-body { padding: 14px 16px; }
+
+.country-row {
+  display: flex;
+  align-items: center;
+  padding: 6px 0;
+  font-size: 13px;
+  border-bottom: 1px solid #F3F3F3;
+}
+.country-row:last-child { border-bottom: none; }
+.country-row .flag { font-size: 16px; margin-right: 8px; }
+.country-row .country-name { font-weight: 600; min-width: 70px; }
+.country-row .channels { display: flex; gap: 6px; flex: 1; flex-wrap: wrap; }
+.channel-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: #F3F3F3;
+  color: #181818;
+}
+.channel-pill.whatsapp { background: #E5F6DF; color: #1B7A33; }
+.channel-pill.sms { background: #FEF0E1; color: #9C5B00; }
+.channel-pill.rcs { background: #E8F4FD; color: #0B5CAB; }
+.savings-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #2E844A;
+  padding: 10px 0;
+  border-top: 1px solid #F3F3F3;
+  margin-top: 4px;
+}
+
+/* Activation check animation */
+.check-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  padding: 4px 0;
+  color: #706E6B;
+  animation: fadeIn 0.3s;
+}
+.check-step .check-icon { font-size: 14px; }
+.check-step.done { color: #2E844A; }
+.check-step.done .check-icon { color: #2E844A; }
+.check-step.pending { color: #DD7A01; }
+.check-step.pending .check-icon { color: #DD7A01; }
+</style>
+</head>
+<body>
+
+<!-- ===================== TOP NAV ===================== -->
+<nav class="sf-topnav">
+  <div class="logo">
+    <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#1B96FF"/><path d="M7 12l3 3 7-7" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>Marketing</span>
+  </div>
+  <div class="nav-items">
+    <a href="#">Home</a>
+    <a href="#">Campaigns</a>
+    <a href="#">Contacts</a>
+    <a href="#">Leads</a>
+    <a href="#">Prospects</a>
+    <a href="#">Segments</a>
+    <a href="#">Flows</a>
+    <a href="#">Content</a>
+    <a href="#">Analytics</a>
+    <a href="#">Marketing Calendar</a>
+    <a href="#" class="active">Briefs</a>
+    <a href="#">Consent</a>
+    <a href="#">More</a>
+  </div>
+  <div class="nav-right">
+    <button class="icon-btn" title="Search">&#128269;</button>
+    <button class="icon-btn" title="Notifications">&#128276;</button>
+    <div class="avatar">PS</div>
+  </div>
+</nav>
+
+<!-- ===================== MAIN LAYOUT ===================== -->
+<div class="main-layout">
+  <!-- LEFT PANEL -->
+  <div class="left-panel" id="left-panel">
+    <div class="breadcrumb"><a href="#">Briefs</a> &gt; EV Launch Campaign</div>
+    <h1 class="page-title">
+      <span>&#128196;</span> EV Launch Campaign
+    </h1>
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-tab="details" onclick="switchTab('details')">Details</button>
+      <button class="tab" data-tab="preview" onclick="switchTab('preview')">Campaign Preview</button>
+      <button class="tab" data-tab="content" onclick="switchTab('content')">Content Variants</button>
+      <button class="tab" data-tab="related" onclick="switchTab('related')">Related</button>
+    </div>
+
+    <!-- Details Tab -->
+    <div id="tab-details" class="tab-content">
+      <div class="campaign-card">
+        <div class="campaign-card-header">
+          <div class="field"><label>Brand</label><span>Tata Motors</span></div>
+          <div class="field"><label>Markets</label><span>India, UK, Germany</span></div>
+          <div class="field"><label>Objective</label><span>EV Launch — Test Drive Bookings</span></div>
+          <div class="field"><label>Segment</label><span>850,000 contacts</span></div>
+        </div>
+        <div class="campaign-card-body">
+          <div style="font-size:13px;color:#444;line-height:1.6;">
+            <strong>Brief:</strong> Launch the new Tata EV across India, UK, and Germany. Target existing Tata customers and prospect database. Goal is to drive test drive bookings across all three markets. Budget sensitivity is high — minimize SMS costs in Germany (77.69x multiplier). Use WhatsApp as primary channel where penetration allows. Include RCS for rich media experience on supported devices.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Campaign Preview Tab -->
+    <div id="tab-preview" class="tab-content hidden">
+      <div class="campaign-card">
+        <div class="campaign-card-header">
+          <div class="field"><label>Campaign Name</label><span>Tata EV Global Launch</span></div>
+          <div class="field"><label>Flow Name</label><span>EV Launch Multi-Channel Flow</span></div>
+          <div class="field"><label>Flow Summary</label><span>3 WhatsApp | 3 SMS | 3 RCS</span></div>
+        </div>
+        <div class="campaign-card-body">
+          <div class="flow-steps" id="flow-steps">
+            <div class="flow-step"><div class="step-icon whatsapp">&#128172;</div><div class="step-label"><strong>Step 1 — WhatsApp:</strong> EV Launch Announcement (IN/UK/DE)</div></div>
+            <div class="flow-connector"></div>
+            <div class="flow-step"><div class="step-icon wait">&#9203;</div><div class="step-label">Wait — 2 days</div></div>
+            <div class="flow-connector"></div>
+            <div class="flow-step"><div class="step-icon sms">&#128172;</div><div class="step-label"><strong>Step 2 — SMS:</strong> Test Drive Reminder (IN/UK/DE)</div></div>
+            <div class="flow-connector"></div>
+            <div class="flow-step"><div class="step-icon wait">&#9203;</div><div class="step-label">Wait — 3 days</div></div>
+            <div class="flow-connector"></div>
+            <div class="flow-step"><div class="step-icon rcs">&#127912;</div><div class="step-label"><strong>Step 3 — RCS:</strong> Rich Card with Test Drive Booking (IN/UK/DE)</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content Variants Tab -->
+    <div id="tab-content" class="tab-content hidden">
+      <div id="content-area"></div>
+    </div>
+
+    <!-- Related Tab -->
+    <div id="tab-related" class="tab-content hidden">
+      <div style="padding:40px;text-align:center;color:#706E6B;font-size:14px;">No related items.</div>
+    </div>
+  </div>
+
+  <!-- AGENT PANEL -->
+  <div class="agent-panel">
+    <div class="agent-header">
+      <div class="title-area">
+        <span class="agent-title">Campaign Creation</span>
+        <span class="dropdown-arrow">&#9660;</span>
+      </div>
+      <div class="header-actions">
+        <button title="Settings">&#9881;</button>
+        <button title="Minimize">&#10005;</button>
+      </div>
+    </div>
+    <div class="agent-chat" id="agent-chat"></div>
+    <div class="agent-input">
+      <input type="text" id="user-input" placeholder="Describe your task or ask a question..." disabled>
+      <button class="send-btn" id="send-btn" disabled>&#10148;</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reset Demo -->
+<button class="reset-btn" id="reset-btn" title="Start demo over">Reset Demo</button>
+
+<!-- Progress Indicator -->
+<div class="progress-bar-container">
+  <span id="progress-label">State 1 of 9</span>
+  <div class="progress-dots">
+    <div class="pdot active" id="pdot-1"></div>
+    <div class="pdot" id="pdot-2"></div>
+    <div class="pdot" id="pdot-3"></div>
+    <div class="pdot" id="pdot-4"></div>
+    <div class="pdot" id="pdot-5"></div>
+    <div class="pdot" id="pdot-6"></div>
+    <div class="pdot" id="pdot-7"></div>
+    <div class="pdot" id="pdot-8"></div>
+    <div class="pdot" id="pdot-9"></div>
+  </div>
+</div>
+
+<script>
+// ===================================================
+// STATE MANAGEMENT
+// ===================================================
+const chat = document.getElementById('agent-chat');
+const userInput = document.getElementById('user-input');
+const sendBtn = document.getElementById('send-btn');
+let currentState = 0;
+
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+function scrollChat() { requestAnimationFrame(() => { chat.scrollTop = chat.scrollHeight; }); }
+function html(str) { const d = document.createElement('div'); d.innerHTML = str.trim(); return d.firstChild; }
+
+// ===================================================
+// CONTENT VARIANT DATA
+// ===================================================
+const VARIANTS = [
+  { id:'in-wa', locale:'IN', flag:'\u{1F1EE}\u{1F1F3}', localeName:'India', channel:'WhatsApp', chClass:'whatsapp', chIcon:'\u{1F4AC}',
+    content:'Namaste! The all-new Tata EV is here — 500km range, starting at ₹14.99 lakh. Book your test drive today and experience the future of driving. Tap below to reserve your slot at your nearest Tata showroom.',
+    preview:'Namaste! The all-new Tata EV is here — 500km range, starting at ₹14.99 lakh...',
+    triage:'green', triageLabel:'✓ Approved', validation:'GSM-7 N/A · WhatsApp format ✓ · Accessibility ✓',
+    charCount: 198, segments: null },
+  { id:'in-sms', locale:'IN', flag:'\u{1F1EE}\u{1F1F3}', localeName:'India', channel:'SMS', chClass:'sms', chIcon:'\u{1F4F1}',
+    content:"Tata EV Launch! 500km range, from ₹14.99L. Book your test drive: tata.ev/in — Limited slots at your city’s showroom!",
+    contentFixed:"Tata EV Launch! 500km range, from ₹14.99L. Book your test drive: tata.ev/in - Limited slots at your city's showroom!",
+    preview:"Tata EV Launch! 500km range, from ₹14.99L. Book your test drive: tata.ev/in...",
+    triage:'yellow', triageLabel:'⚠ Auto-fixed', validation:'Smart quote detected → auto-fixed · GSM-7 ✓ · 111 chars · 1 segment',
+    charCount: 111, segments: 1,
+    encodingIssue: { before: "Limited slots at your city’s showroom!", after: "Limited slots at your city's showroom!", char:'’', replacement:"'", savings: '$1,250' }
+  },
+  { id:'in-rcs', locale:'IN', flag:'\u{1F1EE}\u{1F1F3}', localeName:'India', channel:'RCS', chClass:'rcs', chIcon:'\u{1F3A8}',
+    content:'[Rich Card] Hero image: Tata EV on Mumbai skyline\nTitle: "Experience the Future of Driving"\nDescription: 500km range. Starting ₹14.99 lakh.\nCTA: [Book Test Drive] → tata.ev/in',
+    preview:'[Rich Card] Hero image: Tata EV on Mumbai skyline • "Experience the Future..."',
+    triage:'green', triageLabel:'✓ Approved', validation:'RCS schema ✓ · Alt-text ✓ · 3 aspect ratios ✓',
+    charCount: null, segments: null },
+  { id:'uk-wa', locale:'UK', flag:'\u{1F1EC}\u{1F1E7}', localeName:'UK', channel:'WhatsApp', chClass:'whatsapp', chIcon:'\u{1F4AC}',
+    content:'The new Tata EV has arrived in the UK. 310-mile range, from £28,995. Book your test drive at a dealership near you and discover effortless electric performance.',
+    preview:'The new Tata EV has arrived in the UK. 310-mile range, from £28,995...',
+    triage:'green', triageLabel:'✓ Approved', validation:'WhatsApp format ✓ · Meta compliance ✓ · Accessibility ✓',
+    charCount: 167, segments: null },
+  { id:'uk-sms', locale:'UK', flag:'\u{1F1EC}\u{1F1E7}', localeName:'UK', channel:'SMS', chClass:'sms', chIcon:'\u{1F4F1}',
+    content:'Tata EV now in UK! 310mi range, from £28,995. Book a test drive: tata.ev/uk',
+    preview:'Tata EV now in UK! 310mi range, from £28,995. Book a test drive: tata.ev/uk',
+    triage:'green', triageLabel:'✓ Approved', validation:'GSM-7 ✓ · 78 chars · 1 segment',
+    charCount: 78, segments: 1 },
+  { id:'uk-rcs', locale:'UK', flag:'\u{1F1EC}\u{1F1E7}', localeName:'UK', channel:'RCS', chClass:'rcs', chIcon:'\u{1F3A8}',
+    content:'[Rich Card] Hero image: Tata EV on London street\nTitle: "Drive Electric. Drive Effortless."\nDescription: 310-mile range. From £28,995.\nCTA: [Book Test Drive] → tata.ev/uk',
+    preview:'[Rich Card] Hero image: Tata EV on London street • "Drive Electric..."',
+    triage:'green', triageLabel:'✓ Approved', validation:'RCS schema ✓ · Alt-text ✓ · 3 aspect ratios ✓',
+    charCount: null, segments: null },
+  { id:'de-wa', locale:'DE', flag:'\u{1F1E9}\u{1F1EA}', localeName:'Germany', channel:'WhatsApp', chClass:'whatsapp', chIcon:'\u{1F4AC}',
+    content:'Der neue Tata EV ist da. 500km Reichweite, ab €32.990. Vereinbaren Sie eine Probefahrt bei Ihrem Händler und erleben Sie die Zukunft des Fahrens.',
+    contentFixed:'Der neue Tata EV ist da. 500km Reichweite, ab €32.990. Vereinbaren Sie eine Probefahrt bei Ihrem Händler. Antworten Sie STOP zum Abmelden.',
+    preview:'Der neue Tata EV ist da. 500km Reichweite, ab €32.990...',
+    triage:'red', triageLabel:'⛔ Flagged', validation:'Missing opt-out language required by German consumer protection law',
+    flagReason:'German consumer protection regulations require explicit Abmelden (opt-out) text in promotional WhatsApp messages. Template will be rejected by Meta without this.',
+    charCount: 154, segments: null },
+  { id:'de-sms', locale:'DE', flag:'\u{1F1E9}\u{1F1EA}', localeName:'Germany', channel:'SMS', chClass:'sms', chIcon:'\u{1F4F1}',
+    content:'Tata EV jetzt in Deutschland! 500km Reichweite. Probefahrt buchen: tata.ev/de',
+    contentRefined:'NUR DIESE WOCHE: Tata EV Probefahrt sichern! 500km Reichweite, Launch-Bonus. Jetzt: tata.ev/de',
+    preview:'Tata EV jetzt in Deutschland! 500km Reichweite. Probefahrt buchen...',
+    triage:'green', triageLabel:'✓ Approved', validation:'GSM-7 ✓ · 77 chars · 1 segment',
+    charCount: 77, segments: 1 },
+  { id:'de-rcs', locale:'DE', flag:'\u{1F1E9}\u{1F1EA}', localeName:'Germany', channel:'RCS', chClass:'rcs', chIcon:'\u{1F3A8}',
+    content:'[Rich Card] Hero image: Tata EV in Bavaria\nTitle: "Die Zukunft fährt elektrisch"\nDescription: 500km Reichweite. Ab €32.990.\nCTA: [Probefahrt buchen] → tata.ev/de',
+    preview:'[Rich Card] Hero image: Tata EV in Bavaria • "Die Zukunft..."',
+    triage:'green', triageLabel:'✓ Approved', validation:'RCS schema ✓ · Alt-text ✓ · 3 aspect ratios ✓',
+    charCount: null, segments: null }
+];
+
+// ===================================================
+// MESSAGE HELPERS
+// ===================================================
+function addAgentMsg(content) {
+  const div = document.createElement('div');
+  div.className = 'msg agent-msg';
+  div.innerHTML = `<div class="avatar-sm agent">&#9889;</div><div class="bubble">${content}</div>`;
+  chat.appendChild(div);
+  scrollChat();
+  return div;
+}
+function addUserMsg(content) {
+  const div = document.createElement('div');
+  div.className = 'msg user-msg';
+  div.innerHTML = `<div class="avatar-sm user">&#128100;</div><div class="bubble">${content}</div>`;
+  chat.appendChild(div);
+  scrollChat();
+  return div;
+}
+async function showTyping() {
+  const div = document.createElement('div');
+  div.className = 'msg agent-msg';
+  div.id = 'typing-msg';
+  div.innerHTML = `<div class="avatar-sm agent">&#9889;</div><div class="bubble"><div class="typing-indicator"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>`;
+  chat.appendChild(div);
+  scrollChat();
+  return div;
+}
+function removeTyping() {
+  const el = document.getElementById('typing-msg');
+  if (el) el.remove();
+}
+function addChatBlock(htmlStr) {
+  const wrap = document.createElement('div');
+  wrap.className = 'msg agent-msg';
+  wrap.innerHTML = `<div class="avatar-sm agent">&#9889;</div><div class="bubble" style="padding:4px 0;background:none;">${htmlStr}</div>`;
+  chat.appendChild(wrap);
+  scrollChat();
+  return wrap;
+}
+
+// ===================================================
+// TAB SYSTEM
+// ===================================================
+function switchTab(tabName) {
+  document.querySelectorAll('.tabs .tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(tc => tc.classList.add('hidden'));
+  const tabBtn = document.querySelector(`.tab[data-tab="${tabName}"]`);
+  if (tabBtn) tabBtn.classList.add('active');
+  const tabContent = document.getElementById('tab-' + tabName);
+  if (tabContent) tabContent.classList.remove('hidden');
+}
+
+// ===================================================
+// PROGRESS TRACKING
+// ===================================================
+function setProgress(n) {
+  for (let i = 1; i <= 9; i++) {
+    const dot = document.getElementById('pdot-' + i);
+    dot.className = 'pdot';
+    if (i < n) dot.classList.add('done');
+    if (i === n) dot.classList.add('active');
+  }
+  document.getElementById('progress-label').textContent = 'State ' + n + ' of 9';
+}
+
+// ===================================================
+// CONTENT GRID RENDERING
+// ===================================================
+function renderContentGrid(variants, animate) {
+  const area = document.getElementById('content-area');
+  const channels = ['WhatsApp', 'SMS', 'RCS'];
+  const locales = ['IN', 'UK', 'DE'];
+
+  const greenCount = variants.filter(v => v.triage === 'green').length;
+  const yellowCount = variants.filter(v => v.triage === 'yellow').length;
+  const redCount = variants.filter(v => v.triage === 'red').length;
+
+  let h = `
+    <div class="triage-summary">
+      <div class="triage-item green"><span class="count">${greenCount}</span> Approved</div>
+      <div class="triage-item yellow"><span class="count">${yellowCount}</span> Review</div>
+      <div class="triage-item red"><span class="count">${redCount}</span> Flagged</div>
+    </div>
+    <div class="content-grid">
+      <div class="grid-header">\u{1F4AC} WhatsApp</div>
+      <div class="grid-header">\u{1F4F1} SMS</div>
+      <div class="grid-header">\u{1F3A8} RCS</div>
+  `;
+
+  for (const loc of locales) {
+    for (const ch of channels) {
+      const v = variants.find(x => x.locale === loc && x.channel === ch);
+      if (!v) continue;
+      const style = animate ? `animation: slideUp 0.4s ease-out;` : '';
+      h += `
+        <div class="variant-card" id="card-${v.id}" onclick="expandVariant('${v.id}')" style="${style}">
+          <div class="card-border ${v.chClass}"></div>
+          <div class="card-top">
+            <div class="channel-locale">
+              <span class="locale-flag">${v.flag}</span>
+              <span>${v.localeName} ${v.channel}</span>
+            </div>
+            <span class="triage-badge ${v.triage}">${v.triageLabel}</span>
+          </div>
+          <div class="card-preview">${v.preview}</div>
+          <div class="card-validation">${v.validation}</div>
+          <div class="variant-detail" id="detail-${v.id}">
+            <div class="full-content">${v.triage === 'yellow' && v.contentFixed ? v.contentFixed : v.content}</div>
+            <div class="validation-list">
+              <div class="validation-item"><span class="v-icon">${v.triage === 'red' ? '❌' : '✅'}</span> DeltaReview: ${v.triage === 'red' ? 'Flagged' : 'Passed'}</div>
+              <div class="validation-item"><span class="v-icon">${v.channel === 'SMS' ? '✅' : '➖'}</span> Encoding Check: ${v.channel === 'SMS' ? 'GSM-7 ' + (v.triage === 'yellow' ? 'auto-fixed' : 'passed') : 'N/A'}</div>
+              <div class="validation-item"><span class="v-icon">✅</span> Accessibility: ${v.channel === 'RCS' ? 'Alt-text generated' : 'Passed'}</div>
+              ${v.triage === 'red' ? `<div style="margin-top:8px;padding:8px 10px;background:#FEE4E4;border-radius:6px;font-size:12px;color:#8B0000;">⚠️ ${v.flagReason}</div>` : ''}
+            </div>
+            <div class="detail-actions">
+              ${v.triage === 'red' ? `<button class="action-btn primary" onclick="event.stopPropagation();fixRedCard('${v.id}')">Auto-fix</button><button class="action-btn" onclick="event.stopPropagation();">Edit Manually</button>` : ''}
+              ${v.triage !== 'red' ? `<button class="action-btn selected" onclick="event.stopPropagation();">✓ Approved</button>` : ''}
+              <button class="action-btn" onclick="event.stopPropagation();toggleTier3('${v.id}')">How was this scored?</button>
+            </div>
+            <div class="tier3-panel" id="tier3-${v.id}">
+              <div class="info-row"><strong>DeltaReview similarity:</strong> ${v.triage === 'red' ? '0.71' : (0.90 + Math.random() * 0.08).toFixed(2)}</div>
+              <div class="info-row"><strong>Risk score:</strong> ${v.triage === 'red' ? '0.68' : (0.05 + Math.random() * 0.12).toFixed(2)}</div>
+              <div class="info-row"><strong>Confidence:</strong> ${v.triage === 'red' ? 'Low' : 'High'}</div>
+              <div class="info-row"><strong>Model version:</strong> DeltaReview-v1.0-262</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+  }
+  h += '</div>';
+  area.innerHTML = h;
+}
+
+function renderSkeletonGrid() {
+  const area = document.getElementById('content-area');
+  let h = '<div class="content-grid">';
+  h += '<div class="grid-header">\u{1F4AC} WhatsApp</div><div class="grid-header">\u{1F4F1} SMS</div><div class="grid-header">\u{1F3A8} RCS</div>';
+  for (let i = 0; i < 9; i++) {
+    h += `<div class="skeleton-card"><div class="skeleton-line short"></div><div class="skeleton-line long"></div><div class="skeleton-line medium"></div></div>`;
+  }
+  h += '</div>';
+  area.innerHTML = h;
+}
+
+function expandVariant(id) {
+  const card = document.getElementById('card-' + id);
+  if (card.classList.contains('expanded')) {
+    card.classList.remove('expanded');
+  } else {
+    document.querySelectorAll('.variant-card.expanded').forEach(c => c.classList.remove('expanded'));
+    card.classList.add('expanded');
+  }
+}
+
+function toggleTier3(id) {
+  const panel = document.getElementById('tier3-' + id);
+  panel.classList.toggle('open');
+}
+
+function fixRedCard(id) {
+  const v = VARIANTS.find(x => x.id === id);
+  if (!v) return;
+  v.triage = 'green';
+  v.triageLabel = '✓ Fixed';
+  v.content = v.contentFixed || v.content;
+  v.validation = 'Opt-out added · WhatsApp format ✓ · Re-validated ✓';
+  renderContentGrid(VARIANTS, false);
+  addAgentMsg("I've added the required <strong>Abmelden</strong> opt-out language to the DE WhatsApp template and re-validated. It's now approved. ✅");
+}
+
+// ===================================================
+// STATE 1 — BRIEF LOADED
+// ===================================================
+async function state1() {
+  currentState = 1;
+  setProgress(1);
+  chat.innerHTML = '';
+  switchTab('details');
+
+  await delay(400);
+  addAgentMsg("The brief for <strong>EV Launch Campaign</strong> has been loaded. I can see 3 target markets: India, UK, and Germany with 850,000 contacts.");
+
+  await delay(600);
+  addChatBlock(`
+    <div class="brief-card-inline">
+      <div class="brief-title">\u{1F680} EV Launch Campaign</div>
+      <div class="brief-field"><strong>Brand:</strong> Tata Motors</div>
+      <div class="brief-field"><strong>Markets:</strong> \u{1F1EE}\u{1F1F3} India &nbsp; \u{1F1EC}\u{1F1E7} UK &nbsp; \u{1F1E9}\u{1F1EA} Germany</div>
+      <div class="brief-field"><strong>Objective:</strong> Drive test drive bookings for new EV model</div>
+      <div class="brief-field"><strong>Budget Sensitivity:</strong> High — minimize SMS costs in Germany</div>
+      <div class="brief-field"><strong>Segment:</strong> 850,000 contacts (existing + prospects)</div>
+    </div>
+  `);
+
+  await delay(500);
+  addAgentMsg("Ready to proceed. I'll first determine the optimal channel mix (Feature 1.1), then generate content for each channel and locale.");
+
+  await delay(400);
+  addChatBlock(`
+    <div class="action-btn-row">
+      <button class="action-btn primary" onclick="goState2()">Optimize Channel Mix</button>
+      <button class="action-btn">Edit Brief</button>
+    </div>
+  `);
+}
+
+// ===================================================
+// STATE 2 — CHANNEL MIX (1.1 Handoff)
+// ===================================================
+async function goState2() {
+  currentState = 2;
+  setProgress(2);
+  userInput.disabled = true;
+
+  document.querySelectorAll('.action-btn').forEach(b => b.disabled = true);
+  switchTab('preview');
+
+  await showTyping();
+  await delay(1800);
+  removeTyping();
+
+  addAgentMsg("Feature 1.1 has analyzed your consented contact pool and determined the optimal channel mix:");
+
+  await delay(400);
+  addChatBlock(`
+    <div class="reco-card">
+      <div class="reco-card-header">
+        <div class="reco-title">\u{1F4CA} Optimal Channel Mix</div>
+        <span class="confidence-badge high">High Confidence ✓</span>
+      </div>
+      <div class="reco-card-body">
+        <div class="country-row">
+          <span class="flag">\u{1F1EE}\u{1F1F3}</span>
+          <span class="country-name">India</span>
+          <div class="channels">
+            <span class="channel-pill whatsapp">WhatsApp 52%</span>
+            <span class="channel-pill sms">SMS 40%</span>
+            <span class="channel-pill rcs">RCS 8%</span>
+          </div>
+        </div>
+        <div class="country-row">
+          <span class="flag">\u{1F1EC}\u{1F1E7}</span>
+          <span class="country-name">UK</span>
+          <div class="channels">
+            <span class="channel-pill whatsapp">WhatsApp 68%</span>
+            <span class="channel-pill sms">SMS 25%</span>
+            <span class="channel-pill rcs">RCS 7%</span>
+          </div>
+        </div>
+        <div class="country-row">
+          <span class="flag">\u{1F1E9}\u{1F1EA}</span>
+          <span class="country-name">Germany</span>
+          <div class="channels">
+            <span class="channel-pill whatsapp">WhatsApp 74%</span>
+            <span class="channel-pill sms">SMS 19%</span>
+            <span class="channel-pill rcs">RCS 7%</span>
+          </div>
+        </div>
+        <div class="savings-line">\u{1F4B0} Estimated savings: $83,200 vs. SMS-only approach</div>
+      </div>
+    </div>
+  `);
+
+  await delay(600);
+  addAgentMsg("Channel mix is set. Ready to generate content for <strong>3 channels × 3 locales = 9 content variants</strong>. I'll create SMS, WhatsApp, and RCS content in English, Hindi context, and German — all in parallel.");
+
+  await delay(400);
+  addChatBlock(`
+    <div class="action-btn-row">
+      <button class="action-btn primary" onclick="goState3()">✨ Generate Content</button>
+      <button class="action-btn">Adjust Mix</button>
+    </div>
+  `);
+}
+
+// ===================================================
+// STATE 3 — CONTENT GENERATION IN PROGRESS
+// ===================================================
+async function goState3() {
+  currentState = 3;
+  setProgress(3);
+  document.querySelectorAll('.action-btn').forEach(b => b.disabled = true);
+
+  switchTab('content');
+  renderSkeletonGrid();
+
+  addAgentMsg("Generating content for 9 variants across 3 channels and 3 locales. This will take about 25 seconds...");
+
+  await delay(300);
+  const progressBlock = addChatBlock(`
+    <div class="gen-progress-card" id="gen-card">
+      <div style="font-size:13px;font-weight:600;margin-bottom:4px;">\u{1F9E0} Content Generation Pipeline</div>
+      <div class="gen-progress-bar-container"><div class="gen-progress-bar" id="gen-bar"></div></div>
+      <div class="gen-phase-label" id="gen-phase"><span class="spinner-sm"></span> Extracting core message from brief...</div>
+      <div class="gen-counter" id="gen-counter">0 of 9 variants generated</div>
+    </div>
+  `);
+
+  const phases = [
+    { pct: 12, label: 'Extracting core message from brief...', count: 0 },
+    { pct: 25, label: 'Adapting for India locale...', count: 0 },
+    { pct: 38, label: 'Adapting for UK locale...', count: 0 },
+    { pct: 50, label: 'Adapting for Germany locale...', count: 0 },
+    { pct: 62, label: 'Transforming for WhatsApp channel...', count: 3 },
+    { pct: 75, label: 'Transforming for SMS channel...', count: 6 },
+    { pct: 87, label: 'Transforming for RCS channel...', count: 8 },
+    { pct: 95, label: 'Running validation pipeline (EncodingCheck, AccessibilityCheck)...', count: 9 },
+    { pct: 100, label: 'Complete!', count: 9 }
+  ];
+
+  for (const phase of phases) {
+    await delay(700 + Math.random() * 400);
+    document.getElementById('gen-bar').style.width = phase.pct + '%';
+    document.getElementById('gen-phase').innerHTML = phase.pct < 100
+      ? `<span class="spinner-sm"></span> ${phase.label}`
+      : `✅ ${phase.label}`;
+    document.getElementById('gen-counter').textContent = `${phase.count} of 9 variants generated`;
+    scrollChat();
+  }
+
+  await delay(500);
+  goState4();
+}
+
+// ===================================================
+// STATE 4 — TRIAGE RESULTS
+// ===================================================
+async function goState4() {
+  currentState = 4;
+  setProgress(4);
+
+  renderContentGrid(VARIANTS, true);
+
+  addAgentMsg("All <strong>9 content variants</strong> generated and validated. Here's the DeltaReview triage:");
+
+  await delay(400);
+  addChatBlock(`
+    <div class="brief-card-inline">
+      <div class="brief-title">\u{1F4CB} DeltaReview Triage</div>
+      <div class="brief-field"><span style="color:#2E844A;font-weight:700;">6 ✓ Approved</span> — ready to activate, no action needed</div>
+      <div class="brief-field"><span style="color:#DD7A01;font-weight:700;">2 ⚠ Auto-fixed</span> — encoding issues resolved automatically</div>
+      <div class="brief-field"><span style="color:#EA001E;font-weight:700;">1 ⛔ Flagged</span> — DE WhatsApp missing required opt-out language</div>
+    </div>
+  `);
+
+  await delay(500);
+  addAgentMsg("Click any card on the left to see details. I recommend reviewing the <strong style='color:#EA001E;'>flagged DE WhatsApp</strong> variant first — it cannot activate without a fix.");
+
+  await delay(400);
+  addChatBlock(`
+    <div class="action-btn-row">
+      <button class="action-btn primary" onclick="goState5()">Review Flagged Items</button>
+      <button class="action-btn" onclick="goState5()">Explore All Variants</button>
+    </div>
+  `);
+}
+
+// ===================================================
+// STATE 5 — ENCODING CHECK DETAIL
+// ===================================================
+async function goState5() {
+  currentState = 5;
+  setProgress(5);
+  document.querySelectorAll('.action-btn').forEach(b => b.disabled = true);
+
+  // Expand the red card
+  expandVariant('de-wa');
+
+  addAgentMsg("Let me walk you through the flagged items. First, the <strong>DE WhatsApp</strong> template:");
+
+  await delay(600);
+  addChatBlock(`
+    <div class="encoding-diff">
+      <div class="diff-title">⛔ Germany WhatsApp — Missing Opt-Out Language</div>
+      <div class="diff-line removed">− "...erleben Sie die Zukunft des Fahrens."</div>
+      <div class="diff-line added">+ "...bei Ihrem Händler. Antworten Sie <span class="highlight">STOP zum Abmelden</span>."</div>
+      <div style="margin-top:8px;font-size:12px;color:#706E6B;">German consumer protection requires explicit opt-out (Abmelden) in promotional WhatsApp. Without this, Meta will reject the template.</div>
+    </div>
+  `);
+
+  await delay(500);
+  addChatBlock(`
+    <div class="action-btn-row">
+      <button class="action-btn primary" onclick="applyDeWaFix()">Apply Fix + Approve</button>
+      <button class="action-btn">Edit Manually</button>
+    </div>
+  `);
+}
+
+async function applyDeWaFix() {
+  document.querySelectorAll('.action-btn').forEach(b => b.disabled = true);
+  fixRedCard('de-wa');
+
+  await delay(600);
+  goState6();
+}
+
+// ===================================================
+// STATE 6 — ENCODING DETAIL (India SMS)
+// ===================================================
+async function goState6() {
+  currentState = 6;
+  setProgress(6);
+
+  addAgentMsg("Now let me show you the auto-fixed encoding issues. The <strong>India SMS</strong> had a smart quote:");
+
+  await delay(500);
+  const v = VARIANTS.find(x => x.id === 'in-sms');
+  addChatBlock(`
+    <div class="encoding-diff">
+      <div class="diff-title">\u{1F50D} CreditAwareEncodingCheck — India SMS</div>
+      <div class="diff-line removed">− Limited slots at your city<span class="highlight">’</span>s showroom!</div>
+      <div class="diff-line added">+ Limited slots at your city<span class="highlight">'</span>s showroom!</div>
+      <div class="cost-callout saved">
+        \u{1F4B0} <strong>$1,250 saved.</strong> Smart quote (U+2019) would have forced UCS-2 encoding → 2x segment cost across 350K contacts in India.
+      </div>
+    </div>
+  `);
+
+  await delay(600);
+  addAgentMsg("Both encoding issues are resolved. All <strong>9 variants are now approved</strong>. Would you like to make any edits before activation?");
+
+  await delay(400);
+  addChatBlock(`
+    <div class="action-btn-row">
+      <button class="action-btn primary" onclick="goState7()">Make an Edit</button>
+      <button class="action-btn secondary" onclick="goState8()">Skip to Activation</button>
+    </div>
+  `);
+
+  // Update grid to show all green
+  VARIANTS.find(x => x.id === 'in-sms').triage = 'green';
+  VARIANTS.find(x => x.id === 'in-sms').triageLabel = '✓ Fixed';
+  renderContentGrid(VARIANTS, false);
+}
+
+// ===================================================
+// STATE 7 — MID-CAMPAIGN EDIT
+// ===================================================
+async function goState7() {
+  currentState = 7;
+  setProgress(7);
+  document.querySelectorAll('.action-btn').forEach(b => b.disabled = true);
+
+  addAgentMsg("Sure! You can refine any variant. Try something like <em>\"make the Germany SMS more urgent\"</em> or edit any card on the left.");
+
+  userInput.disabled = false;
+  userInput.placeholder = 'e.g., "make the Germany SMS more urgent"';
+  sendBtn.disabled = false;
+  userInput.focus();
+}
+
+async function handleMidEdit(text) {
+  userInput.disabled = true;
+  sendBtn.disabled = true;
+  addUserMsg(text);
+
+  await showTyping();
+  await delay(2000);
+  removeTyping();
+
+  addAgentMsg("Re-generating <strong>Germany SMS</strong> with more urgent tone...");
+
+  await delay(800);
+
+  const v = VARIANTS.find(x => x.id === 'de-sms');
+  addChatBlock(`
+    <div class="encoding-diff">
+      <div class="diff-title">✏️ Germany SMS — Refined</div>
+      <div class="diff-line removed">− ${v.content}</div>
+      <div class="diff-line added">+ ${v.contentRefined}</div>
+      <div style="margin-top:8px;font-size:12px;color:#706E6B;">
+        ✅ DeltaReview: re-validated · GSM-7 ✓ · 91 chars · 1 segment · No encoding issues
+      </div>
+    </div>
+  `);
+
+  v.content = v.contentRefined;
+  v.preview = 'NUR DIESE WOCHE: Tata EV Probefahrt sichern! 500km Reichweite...';
+  v.validation = 'Re-generated · GSM-7 ✓ · 91 chars · 1 segment';
+  v.triageLabel = '✓ Updated';
+  renderContentGrid(VARIANTS, false);
+
+  await delay(500);
+  addAgentMsg("Germany SMS updated and re-validated. All 9 variants are approved. Ready to activate?");
+
+  await delay(400);
+  addChatBlock(`
+    <div class="action-btn-row">
+      <button class="action-btn primary" onclick="goState8()">Proceed to Activation</button>
+    </div>
+  `);
+}
+
+// ===================================================
+// STATE 8 — ACTIVATION
+// ===================================================
+async function goState8() {
+  currentState = 8;
+  setProgress(8);
+  document.querySelectorAll('.action-btn').forEach(b => b.disabled = true);
+  userInput.disabled = true;
+
+  addAgentMsg("Here's the activation plan for your EV Launch Campaign:");
+
+  await delay(400);
+  addChatBlock(`
+    <div class="brief-card-inline">
+      <div class="brief-title">\u{1F680} Activation Plan</div>
+      <div class="brief-field"><span class="channel-pill-inline sms">\u{1F4F1} SMS</span> <strong>3 locales (IN/UK/DE)</strong> — Ready for immediate activation</div>
+      <div class="brief-field"><span class="channel-pill-inline rcs">\u{1F3A8} RCS</span> <strong>3 locales (IN/UK/DE)</strong> — Ready for immediate activation</div>
+      <div class="brief-field"><span class="channel-pill-inline wa">\u{1F4AC} WhatsApp</span> <strong>3 locales (IN/UK/DE)</strong> — Requires Meta template approval (24-48h)</div>
+      <div style="margin-top:10px;padding:8px 10px;background:#FEF0E1;border-radius:6px;font-size:12px;color:#9C5B00;">
+        ℹ️ WhatsApp templates will be submitted to Meta for approval. SMS + RCS can activate immediately. WhatsApp will auto-activate as Meta approves each locale.
+      </div>
+    </div>
+  `);
+
+  await delay(500);
+  addChatBlock(`
+    <div class="action-btn-row">
+      <button class="action-btn primary" onclick="goState9()">Activate SMS + RCS Now, Submit WA to Meta</button>
+      <button class="action-btn">Save as Draft</button>
+    </div>
+  `);
+}
+
+// ===================================================
+// STATE 9 — ACTIVATION CONFIRMED + SUMMARY
+// ===================================================
+async function goState9() {
+  currentState = 9;
+  setProgress(9);
+  document.querySelectorAll('.action-btn').forEach(b => b.disabled = true);
+
+  addAgentMsg("Activating your campaign...");
+
+  await delay(300);
+
+  const steps = [
+    { label: '\u{1F1EE}\u{1F1F3} India SMS', status: 'done', icon: '✅' },
+    { label: '\u{1F1EC}\u{1F1E7} UK SMS', status: 'done', icon: '✅' },
+    { label: '\u{1F1E9}\u{1F1EA} Germany SMS', status: 'done', icon: '✅' },
+    { label: '\u{1F1EE}\u{1F1F3} India RCS', status: 'done', icon: '✅' },
+    { label: '\u{1F1EC}\u{1F1E7} UK RCS', status: 'done', icon: '✅' },
+    { label: '\u{1F1E9}\u{1F1EA} Germany RCS', status: 'done', icon: '✅' },
+    { label: '\u{1F1EE}\u{1F1F3} India WhatsApp → Submitted to Meta', status: 'pending', icon: '⏳' },
+    { label: '\u{1F1EC}\u{1F1E7} UK WhatsApp → Submitted to Meta', status: 'pending', icon: '⏳' },
+    { label: '\u{1F1E9}\u{1F1EA} Germany WhatsApp → Submitted to Meta', status: 'pending', icon: '⏳' },
+  ];
+
+  const stepsContainer = document.createElement('div');
+  stepsContainer.style.cssText = 'padding:4px 0;';
+  const msgWrap = addChatBlock('<div id="activation-steps"></div>');
+  const container = msgWrap.querySelector('#activation-steps');
+
+  for (const step of steps) {
+    await delay(350);
+    const el = document.createElement('div');
+    el.className = `check-step ${step.status}`;
+    el.innerHTML = `<span class="check-icon">${step.icon}</span> ${step.label}`;
+    container.appendChild(el);
+    scrollChat();
+  }
+
+  await delay(600);
+
+  // Update left panel with activation grid
+  switchTab('content');
+  const area = document.getElementById('content-area');
+  area.innerHTML = `
+    <div class="triage-summary">
+      <div class="triage-item green"><span class="count">6</span> Active</div>
+      <div class="triage-item yellow"><span class="count">3</span> Pending Meta</div>
+    </div>
+    <div class="activation-grid">
+      <table>
+        <thead>
+          <tr><th>Locale</th><th>SMS</th><th>RCS</th><th>WhatsApp</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>\u{1F1EE}\u{1F1F3} India</td>
+            <td><div class="status-active">✅ Active</div></td>
+            <td><div class="status-active">✅ Active</div></td>
+            <td><div class="status-pending">⏳ Pending Meta (~8h)</div></td>
+          </tr>
+          <tr>
+            <td>\u{1F1EC}\u{1F1E7} UK</td>
+            <td><div class="status-active">✅ Active</div></td>
+            <td><div class="status-active">✅ Active</div></td>
+            <td><div class="status-pending">⏳ Pending Meta (~14h)</div></td>
+          </tr>
+          <tr>
+            <td>\u{1F1E9}\u{1F1EA} Germany</td>
+            <td><div class="status-active">✅ Active</div></td>
+            <td><div class="status-active">✅ Active</div></td>
+            <td><div class="status-pending">⏳ Pending Meta (~31h)</div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  await delay(600);
+  addAgentMsg("\u{1F389} <strong>Campaign activated!</strong> Here's your summary:");
+
+  await delay(400);
+  addChatBlock(`
+    <div class="reco-card">
+      <div class="reco-card-header">
+        <div class="reco-title">\u{1F4CA} Campaign Summary</div>
+      </div>
+      <div class="reco-card-body">
+        <div class="summary-stat"><span class="stat-num blue">9</span> content variants generated (3 channels × 3 locales)</div>
+        <div class="summary-stat"><span class="stat-num green">6</span> activated immediately (SMS + RCS)</div>
+        <div class="summary-stat"><span class="stat-num amber">3</span> pending Meta approval (WhatsApp)</div>
+        <div style="border-top:1px solid #F3F3F3;padding-top:8px;margin-top:8px;">
+          <div class="summary-stat"><span class="stat-num green">2</span> encoding incidents prevented</div>
+          <div class="summary-stat"><span class="stat-num green">$1,250</span> saved (smart quote → UCS-2 prevention)</div>
+          <div class="summary-stat"><span class="stat-num green">1</span> Meta rejection prevented (DE opt-out)</div>
+        </div>
+        <div style="border-top:1px solid #F3F3F3;padding-top:8px;margin-top:8px;font-size:13px;color:#706E6B;">
+          <strong>Time:</strong> Content generated and validated in ~25 seconds<br>
+          <strong>Previously:</strong> 85+ minutes manual + engineer required for RCS<br>
+          <strong>Total marketer time:</strong> ~7 minutes (brief to activation)
+        </div>
+      </div>
+    </div>
+  `);
+
+  await delay(400);
+  addAgentMsg("I'll notify you when Meta approves the WhatsApp templates. Each locale will auto-activate once approved. Is there anything else you'd like to adjust?");
+
+  userInput.disabled = false;
+  userInput.placeholder = 'Ask a question or start a new campaign...';
+  sendBtn.disabled = false;
+}
+
+// ===================================================
+// INPUT HANDLER
+// ===================================================
+function handleSend() {
+  const text = userInput.value.trim();
+  if (!text) return;
+  userInput.value = '';
+
+  if (currentState === 7) {
+    handleMidEdit(text);
+  } else {
+    addUserMsg(text);
+    addAgentMsg("Thanks for your input! In this demo, the next step has been queued. Click the action buttons to proceed through the flow.");
+  }
+}
+
+sendBtn.addEventListener('click', handleSend);
+userInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') handleSend();
+});
+
+// ===================================================
+// RESET
+// ===================================================
+document.getElementById('reset-btn').addEventListener('click', () => {
+  // Reset variant data
+  VARIANTS.find(x => x.id === 'de-wa').triage = 'red';
+  VARIANTS.find(x => x.id === 'de-wa').triageLabel = '⛔ Flagged';
+  VARIANTS.find(x => x.id === 'de-wa').validation = 'Missing opt-out language required by German consumer protection law';
+  VARIANTS.find(x => x.id === 'in-sms').triage = 'yellow';
+  VARIANTS.find(x => x.id === 'in-sms').triageLabel = '⚠ Auto-fixed';
+  VARIANTS.find(x => x.id === 'de-sms').content = 'Tata EV jetzt in Deutschland! 500km Reichweite. Probefahrt buchen: tata.ev/de';
+  VARIANTS.find(x => x.id === 'de-sms').preview = 'Tata EV jetzt in Deutschland! 500km Reichweite. Probefahrt buchen...';
+  VARIANTS.find(x => x.id === 'de-sms').validation = 'GSM-7 ✓ · 77 chars · 1 segment';
+  VARIANTS.find(x => x.id === 'de-sms').triageLabel = '✓ Approved';
+  userInput.disabled = true;
+  userInput.value = '';
+  userInput.placeholder = 'Describe your task or ask a question...';
+  sendBtn.disabled = true;
+  document.getElementById('content-area').innerHTML = '';
+  state1();
+});
+
+// ===================================================
+// INIT
+// ===================================================
+state1();
+</script>
+</body>
+</html>
